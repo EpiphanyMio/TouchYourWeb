@@ -28,12 +28,13 @@ button:disabled { cursor: not-allowed; }
 .navigation { display: flex; gap: 6px; }
 .navigation button { border: 1px solid #d6dfda; border-radius: 10px; background: #f7faf8; color: #243b32; padding: 12px 10px; min-height: 48px; white-space: nowrap; }
 .navigation button:disabled { color: #98a7a0; background: #f5f6f5; }
-.address-form { display: flex; gap: 8px; align-items: end; min-width: 0; }
+.address-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 8px; min-width: 0; }
 .address-form label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
 .address-form input { width: 100%; min-width: 0; height: 50px; border: 1px solid #b9cbc1; border-radius: 10px; padding: 0 15px; font-size: 18px; background: #fff; color: #21332e; }
 .address-form input::placeholder { color: #72877b; }
 .address-form button { height: 50px; padding: 0 20px; flex: none; border: 0; border-radius: 10px; background: #1d6652; color: white; font-size: 17px; font-weight: 700; }
 .address-form button:hover { background: #145440; }
+.toolbar-page-title { grid-column: 1 / -1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: #3b5e4b; }
 
 .workspace { height: calc(100vh - 100px); padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; }
 .site-panel, .assistant { min-height: 0; border: 1px solid #dce4df; border-radius: 15px; background: #fff; box-shadow: 0 4px 18px rgba(31, 62, 48, .04); }
@@ -52,6 +53,7 @@ button:disabled { cursor: not-allowed; }
 .status-card strong { font-size: 17px; overflow-wrap: anywhere; }
 #status-text { color: #3b5e4b; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
 #status-text[data-status="error"], #status-text[data-status="notice"] { color: #9c3d2e; }
+#retry { align-self: flex-start; margin-top: 10px; padding: 10px 14px; border: 1px solid #b9cbc1; border-radius: 10px; background: #fff; color: #1d6652; font-weight: 700; }
 .assistant-actions { display: grid; gap: 10px; margin-top: 24px; }
 .assistant-actions button { min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; border: 1px solid #dbe4dd; border-radius: 11px; text-align: left; color: #597366; background: #f8faf8; font-size: 16px; font-weight: 650; }
 .assistant-actions button span { color: #8c9e92; font-size: 12px; font-weight: 500; white-space: nowrap; }

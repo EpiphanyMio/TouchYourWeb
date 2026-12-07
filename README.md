@@ -1,6 +1,6 @@
 # TouchYourWeb
 
-面向老年用户的通用网页辅助平台原型。启动周版本提供顶部网址栏、中间独立的 Electron `WebContentsView` 和右侧助手空壳。页面理解、找入口、任务与工作台仍在后续周次开发；界面已将这些入口标为“即将开放”。
+面向老年用户的通用网页辅助平台原型。第 1 周版本可在同一窗口打开不同的 HTTP(S) 网站，并提供返回、前进、刷新、加载状态和失败重试。目标网站由中间独立的 Electron `WebContentsView` 加载。
 
 ## 开发版启动
 
@@ -27,20 +27,23 @@ npm start
 ```
 
 PowerShell 执行策略拦截 `npm` 时，可改用 `npm.cmd ci`、`npm.cmd start`。当前只提供开发版，尚未生成安装包。
+首次启动若遇到 Electron 本机解压模块错误，见[Windows 解压步骤](docs/week-1-navigation.md#windows-解压模块报错时)。
 
 ## 验收操作
 
 1. 按上述命令打开应用，确认右侧显示“你好，我在这里帮你”和“当前网页”。
-2. 在顶部网址栏输入 `https://example.com` 并按回车或点“打开网页”。中间应显示实际网站，右侧状态变为“网页已打开”，顶部保留网站地址。
-3. 再输入另一个公开网站，检查返回、前进、刷新按钮。输入 `file:///etc/passwd` 应被拒绝，并在右侧给出原因。
-4. 若网页加载失败，查看右侧错误信息；可检查网络后重新打开。部分网站会拒绝内置浏览器访问，记录网站地址与错误，不把失败写成成功。
+2. 输入 `example.com` 后按回车。加载完成后，顶部应显示 `https://example.com/` 和 `Example Domain`，右侧显示“网页已打开”。
+3. 在同一窗口输入 `https://www.iana.org/domains/reserved`，点“打开网页”。确认顶部显示 `IANA-managed Reserved Domains` 和实际网址。点“返回”回到 Example Domain，点“前进”回到 IANA，再点“刷新”重新加载。
+4. 输入 `https://touchyourweb-week1.invalid/` 并打开，确认右侧给出错误原因和“重试打开网页”。点重试应重新请求相同网址。该示例地址预期持续失败。
+5. 输入 `file:///tmp/week1.txt`，确认右侧提示“只支持 http 或 https 网站地址”。改回有效地址即可继续。
 
 本阶段的右侧助手仅是可见界面，**尚未读取网站内容或调用 AI**。外部网页与应用界面由不同的 WebContents 承载，外站视图关闭 Node 集成，启用上下文隔离和沙箱；弹出的新窗口及权限请求暂时被拒绝。
 
 ## 文件与后续页面
 
 - [站点地图](docs/site-map.md)：当前窗口、计划中的工作台与测试站、文件状态和分工。
+- [第 1 周验收与导航接口](docs/week-1-navigation.md)：两系统记录、失败截图和网址栏联调约定。
 - [每周分工与行动计划](docs/总规划/雏雁计划_每周分工与行动计划.docx)：逐周任务与验收语句。
 - [技术实现方案](docs/雏雁计划_双端系统代码与技术实现方案.md)：后续技术路线。
 
-运行 `npm test` 可检查网址校验。启动周的 [成功截图](docs/screenshots/startup-window.png) 和 [拒绝非 HTTP(S) 地址的截图](docs/screenshots/rejected-url.png) 记录本机运行结果；跨系统验收仍需在 Mac 和 Windows 分别执行。
+运行 `npm test` 可检查网址校验。运行 `npm run test:navigation` 可在 Electron 中复测快速切换网页和失败重试。

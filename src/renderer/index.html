@@ -19,6 +19,7 @@
         <label for="address">网站地址</label>
         <input id="address" type="text" inputmode="url" spellcheck="false" autocomplete="url" placeholder="输入网址，例如 example.com" aria-describedby="address-help" />
         <button id="open" type="submit">打开网页</button>
+        <span id="toolbar-page-title" class="toolbar-page-title">尚未打开网站</span>
       </form>
     </header>
 
@@ -34,7 +35,7 @@
 
       <aside class="assistant" aria-labelledby="assistant-title">
         <div class="assistant-heading">
-          <span class="eyebrow">网页助手 · 启动周原型</span>
+          <span class="eyebrow">网页助手</span>
           <h2 id="assistant-title">你好，我在这里帮你</h2>
           <p>先打开网站。之后这里会帮助你看懂页面、寻找入口、跟着步骤操作。</p>
         </div>
@@ -43,6 +44,7 @@
           <strong id="page-title">尚未打开网站</strong>
           <span id="status-text">等待输入网址</span>
         </div>
+        <button id="retry" type="button" hidden>重试打开网页</button>
         <div class="assistant-actions" aria-label="后续功能预览">
           <button type="button" disabled>看懂当前页 <span>即将开放</span></button>
           <button type="button" disabled>找我要办的事 <span>即将开放</span></button>

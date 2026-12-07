@@ -6,7 +6,8 @@
   "main": "src/main.cjs",
   "scripts": {
     "start": "electron .",
-    "test": "node --test"
+    "test": "node --test",
+    "test:navigation": "electron scripts/check-navigation.cjs"
   },
   "devDependencies": {
     "electron": "45.3.3"

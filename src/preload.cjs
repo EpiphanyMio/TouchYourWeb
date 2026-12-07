@@ -3,6 +3,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('desktop', {
   getState: () => ipcRenderer.invoke('navigation:get-state'),
   open: (url) => ipcRenderer.invoke('navigation:open', url),
+  retry: () => ipcRenderer.invoke('navigation:retry'),
   back: () => ipcRenderer.invoke('navigation:back'),
   forward: () => ipcRenderer.invoke('navigation:forward'),
   reload: () => ipcRenderer.invoke('navigation:reload'),

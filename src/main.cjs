@@ -6,21 +6,16 @@ const layout = { margin: 16, toolbar: 100, sidebar: 360, gap: 16 };
 let window;
 let siteView;
 let siteAttached = false;
-let state = {
-  status: 'idle',
-  url: '',
-  title: '',
-  canGoBack: false,
-  canGoForward: false,
-  error: '',
-};
+let openRequest;
+let state;
 
 function publishState(change = {}) {
   state = { ...state, ...change };
   if (siteView && !siteView.webContents.isDestroyed()) {
-    const history = siteView.webContents.navigationHistory;
-    state.canGoBack = history.canGoBack();
-    state.canGoForward = history.canGoForward();
+    const site = siteView.webContents;
+    state.canGoBack = site.navigationHistory.canGoBack();
+    state.canGoForward = site.navigationHistory.canGoForward();
+    state.canReload = isHttpUrl(site.getURL());
   }
   if (window && !window.isDestroyed() && !window.webContents.isDestroyed()) {
     window.webContents.send('navigation:state', state);
@@ -59,20 +54,114 @@ async function navigate(input) {
   try {
     url = normalizeHttpUrl(input);
   } catch (error) {
-    publishState({ status: 'error', error: error.message });
+    publishState({ validationError: error.message });
     return { ok: false, error: error.message };
   }
 
   attachSiteView();
-  publishState({ status: 'loading', url, title: '', error: '' });
-  try {
-    await siteView.webContents.loadURL(url);
-    return { ok: true };
-  } catch (error) {
-    const message = `无法打开网站：${error.message}`;
-    publishState({ status: 'error', error: message });
-    return { ok: false, error: message };
-  }
+  finishOpen({ ok: false, error: '已改为打开另一个网页。' });
+  return new Promise((resolve) => {
+    const request = { url, resolve, started: false };
+    openRequest = request;
+    siteView.webContents.loadURL(url).catch((error) => {
+      // Chromium may report an older provisional load through this promise.
+      // Once navigation has started, the main-frame events own its result.
+      if (openRequest === request && !request.started) {
+        failNavigation(url, describeLoadFailure(error.code || 'ERR_FAILED'));
+      }
+    });
+  });
+}
+
+function finishOpen(result) {
+  const request = openRequest;
+  openRequest = undefined;
+  request?.resolve(result);
+}
+
+function describeLoadFailure(code) {
+  const reasons = {
+    ERR_NAME_NOT_RESOLVED: '找不到该网站的服务器，请检查网址或网络连接。',
+    ERR_INTERNET_DISCONNECTED: '当前没有网络连接，请连接网络后重试。',
+    ERR_CONNECTION_REFUSED: '网站拒绝连接，请确认网站服务是否可用。',
+    ERR_CONNECTION_RESET: '网站连接中断，请稍后重试。',
+    ERR_CONNECTION_CLOSED: '网站提前关闭了连接，请稍后重试。',
+    ERR_CONNECTION_TIMED_OUT: '连接网站超时，请稍后重试。',
+    ERR_TIMED_OUT: '打开网页超时，请稍后重试。',
+    ERR_ABORTED: '网页加载已中断，可以重试。',
+  };
+  const reason = reasons[code] || (code.startsWith('ERR_CERT_')
+    ? '无法验证网站证书，请核对网址。'
+    : '网页加载失败，请检查网络或稍后重试。');
+  return `${reason}（${code}）`;
+}
+
+function failNavigation(url, error) {
+  publishState({ status: 'error', url, title: '', error, retryUrl: isHttpUrl(url) ? url : '' });
+  finishOpen({ ok: false, error });
+}
+
+function observeNavigation(site) {
+  // A committed document may continue loading. Only mark it ready once its main frame finishes.
+  let committed = false;
+  site.on('did-start-navigation', ({ url, isMainFrame, isSameDocument }) => {
+    if (!isMainFrame || isSameDocument || !isHttpUrl(url)) return;
+    if (openRequest?.url === url) openRequest.started = true;
+    else if (openRequest?.started) finishOpen({ ok: false, error: '网页已转到另一个地址。' });
+    committed = false;
+    publishState({ status: 'loading', url, title: '', error: '', retryUrl: '', validationError: '', notice: '' });
+  });
+  site.on('will-navigate', (event) => {
+    if (isHttpUrl(event.url)) return;
+    event.preventDefault();
+    publishState({ notice: '已阻止非 HTTP(S) 地址。' });
+  });
+  site.on('will-redirect', (event) => {
+    if (isHttpUrl(event.url)) return;
+    event.preventDefault();
+    if (event.isMainFrame) failNavigation(state.url, '已阻止跳转到非 HTTP(S) 地址。');
+  });
+  site.on('did-redirect-navigation', ({ url, isMainFrame }) => {
+    if (isMainFrame && state.status === 'loading') publishState({ url });
+  });
+  site.on('did-navigate', (_event, url, responseCode) => {
+    if (!isHttpUrl(url) || state.status !== 'loading') return;
+    if (responseCode >= 400) {
+      failNavigation(url, `网站返回错误（HTTP ${responseCode}），请检查地址或稍后重试。`);
+      return;
+    }
+    committed = true;
+    publishState({ url });
+  });
+  site.on('did-finish-load', () => {
+    if (committed && state.status === 'loading') {
+      publishState({ status: 'ready', url: site.getURL(), title: site.getTitle() });
+      finishOpen({ ok: true });
+    }
+  });
+  site.on('did-navigate-in-page', (_event, url, isMainFrame) => {
+    if (!isMainFrame || !isHttpUrl(url)) return;
+    if (state.status === 'ready' || (state.status === 'loading' && committed)) {
+      publishState({ url, title: site.getTitle(), validationError: '', notice: '' });
+      if (state.status === 'ready' && openRequest?.url === url) finishOpen({ ok: true });
+    }
+  });
+  site.on('page-title-updated', (_event, title) => {
+    if (state.status === 'ready') publishState({ title });
+  });
+  site.on('did-fail-load', (_event, code, description, url, isMainFrame) => {
+    if (isMainFrame && code !== -3 && state.status === 'loading' && url === state.url) {
+      failNavigation(url, describeLoadFailure(description));
+    }
+  });
+  site.on('did-stop-loading', () => {
+    if (state.status === 'loading' && !site.isLoadingMainFrame()) {
+      failNavigation(state.url, describeLoadFailure('ERR_ABORTED'));
+    }
+  });
+  site.on('render-process-gone', () => {
+    if (state.url) failNavigation(state.url, '网页进程已停止，请重试。');
+  });
 }
 
 function createWindow() {
@@ -82,7 +171,11 @@ function createWindow() {
     title: '',
     canGoBack: false,
     canGoForward: false,
+    canReload: false,
     error: '',
+    retryUrl: '',
+    validationError: '',
+    notice: '',
   };
   window = new BrowserWindow({
     width: 1280,
@@ -108,37 +201,10 @@ function createWindow() {
   });
   siteView.setBackgroundColor('#ffffff');
   siteView.webContents.setWindowOpenHandler(() => {
-    publishState({ status: 'notice', error: '此网站尝试打开新窗口；当前原型未开放该操作。' });
+    publishState({ notice: '此网站尝试打开新窗口；当前原型未开放该操作。' });
     return { action: 'deny' };
   });
-
-  const site = siteView.webContents;
-  site.on('will-navigate', (event, url) => {
-    if (!isHttpUrl(url)) {
-      event.preventDefault();
-      publishState({ status: 'notice', error: '已阻止非 HTTP(S) 地址。' });
-    }
-  });
-  site.on('will-redirect', (event, url) => {
-    if (!isHttpUrl(url)) {
-      event.preventDefault();
-      publishState({ status: 'notice', error: '已阻止跳转到非 HTTP(S) 地址。' });
-    }
-  });
-  site.on('did-start-loading', () => publishState({ status: 'loading', error: '' }));
-  site.on('did-navigate', (_event, url) => publishState({ url, status: 'ready', error: '' }));
-  site.on('did-navigate-in-page', (_event, url, isMainFrame) => {
-    if (isMainFrame) publishState({ url });
-  });
-  site.on('page-title-updated', (_event, title) => publishState({ title }));
-  site.on('did-fail-load', (_event, code, description, url, isMainFrame) => {
-    if (isMainFrame && code !== -3) {
-      publishState({ status: 'error', url, error: `加载失败：${description} (${code})` });
-    }
-  });
-  site.on('did-stop-loading', () => {
-    if (state.status === 'loading') publishState({ status: 'ready', error: '' });
-  });
+  observeNavigation(siteView.webContents);
 
   window.on('resize', resizeSiteView);
   window.on('closed', () => {
@@ -146,6 +212,7 @@ function createWindow() {
     siteView = null;
     window = null;
     siteAttached = false;
+    finishOpen({ ok: false, error: '窗口已关闭。' });
   });
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   const startupUrl = process.argv.find((argument) => argument.startsWith('--open-url='));
@@ -165,6 +232,11 @@ app.whenReady().then(() => {
     assertInternalSender(event);
     return navigate(input);
   });
+  ipcMain.handle('navigation:retry', (event) => {
+    assertInternalSender(event);
+    if (!state.retryUrl) return { ok: false, error: '没有可以重试的网页。' };
+    return navigate(state.retryUrl);
+  });
   ipcMain.handle('navigation:back', (event) => {
     assertInternalSender(event);
     if (siteAttached && siteView.webContents.navigationHistory.canGoBack()) {
@@ -181,7 +253,7 @@ app.whenReady().then(() => {
   });
   ipcMain.handle('navigation:reload', (event) => {
     assertInternalSender(event);
-    if (siteAttached) siteView.webContents.reload();
+    if (siteAttached && state.canReload) siteView.webContents.reload();
     return publishState();
   });
 
