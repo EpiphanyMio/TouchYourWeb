@@ -49,6 +49,16 @@ function assertInternalSender(event) {
   }
 }
 
+// Let the user get back to the toolbar even after tabbing into a website.
+function handleAddressShortcut(event, input) {
+  const modifier = process.platform === 'darwin' ? input.meta : input.control;
+  if (!modifier || input.alt || input.shift || input.isComposing ||
+      input.type !== 'keyDown' || input.key.toLowerCase() !== 'l') return;
+  event.preventDefault();
+  window.webContents.focus();
+  window.webContents.send('navigation:focus-address');
+}
+
 async function navigate(input) {
   let url;
   try {
@@ -61,7 +71,7 @@ async function navigate(input) {
   attachSiteView();
   finishOpen({ ok: false, error: '已改为打开另一个网页。' });
   return new Promise((resolve) => {
-    const request = { url, resolve, started: false };
+    const request = { url, resolve, started: false, fromToolbar: window.webContents.isFocused() };
     openRequest = request;
     siteView.webContents.loadURL(url).catch((error) => {
       // Chromium may report an older provisional load through this promise.
@@ -96,8 +106,14 @@ function describeLoadFailure(code) {
   return `${reason}（${code}）`;
 }
 
-function failNavigation(url, error) {
-  publishState({ status: 'error', url, title: '', error, retryUrl: isHttpUrl(url) ? url : '' });
+function failNavigation(url, error, { hasResponse = false } = {}) {
+  // Keep an HTTP error page readable. For a network failure, reveal the
+  // local recovery instructions instead of a blank Chromium view.
+  if (!hasResponse) {
+    siteView.setVisible(false);
+    if (window.isFocused()) window.webContents.focus();
+  }
+  publishState({ status: 'error', url, title: '', error, retryUrl: isHttpUrl(url) ? url : '', siteUnavailable: !hasResponse });
   finishOpen({ ok: false, error });
 }
 
@@ -109,7 +125,8 @@ function observeNavigation(site) {
     if (openRequest?.url === url) openRequest.started = true;
     else if (openRequest?.started) finishOpen({ ok: false, error: '网页已转到另一个地址。' });
     committed = false;
-    publishState({ status: 'loading', url, title: '', error: '', retryUrl: '', validationError: '', notice: '' });
+    siteView.setVisible(true);
+    publishState({ status: 'loading', url, title: '', error: '', retryUrl: '', validationError: '', notice: '', siteUnavailable: false });
   });
   site.on('will-navigate', (event) => {
     if (isHttpUrl(event.url)) return;
@@ -126,8 +143,13 @@ function observeNavigation(site) {
   });
   site.on('did-navigate', (_event, url, responseCode) => {
     if (!isHttpUrl(url) || state.status !== 'loading') return;
+    // Chromium may focus a new renderer after a redirect. Preserve the tab
+    // sequence for toolbar opens, but leave in-page link navigation alone.
+    if (openRequest?.fromToolbar && window.isFocused() && site.isFocused()) {
+      window.webContents.focus();
+    }
     if (responseCode >= 400) {
-      failNavigation(url, `网站返回错误（HTTP ${responseCode}），请检查地址或稍后重试。`);
+      failNavigation(url, `网站返回错误（HTTP ${responseCode}），请检查地址或稍后重试。`, { hasResponse: true });
       return;
     }
     committed = true;
@@ -167,6 +189,7 @@ function observeNavigation(site) {
 function createWindow() {
   state = {
     status: 'idle',
+    siteUnavailable: false,
     url: '',
     title: '',
     canGoBack: false,
@@ -205,6 +228,8 @@ function createWindow() {
     return { action: 'deny' };
   });
   observeNavigation(siteView.webContents);
+  window.webContents.on('before-input-event', handleAddressShortcut);
+  siteView.webContents.on('before-input-event', handleAddressShortcut);
 
   window.on('resize', resizeSiteView);
   window.on('closed', () => {

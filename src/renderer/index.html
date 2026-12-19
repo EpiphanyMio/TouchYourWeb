@@ -9,56 +9,90 @@
   </head>
   <body>
     <header class="toolbar">
-      <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span><span>TouchYourWeb</span></div>
+      <h1 class="brand">
+        <span class="brand-mark" aria-hidden="true">✦</span><span class="brand-name">TouchYourWeb</span>
+        <span class="visually-hidden">网页助手</span>
+      </h1>
       <nav class="navigation" aria-label="网页导航">
-        <button id="back" type="button" disabled aria-label="返回上一页">← <span>返回</span></button>
-        <button id="forward" type="button" disabled aria-label="前进到下一页">→ <span>前进</span></button>
-        <button id="reload" type="button" disabled aria-label="刷新网页">↻ <span>刷新</span></button>
+        <button id="back" type="button" disabled aria-label="返回上一页">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></svg>返回
+        </button>
+        <button id="forward" type="button" disabled aria-label="前进到下一页">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7 7 7-7-7-7"/></svg>前进
+        </button>
+        <button id="reload" type="button" disabled aria-label="刷新网页">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 5v6h-6m6 0a8 8 0 1 0-2 6"/></svg>刷新
+        </button>
       </nav>
       <form id="address-form" class="address-form" aria-label="打开网站">
-        <label for="address">网站地址</label>
-        <input id="address" type="text" inputmode="url" spellcheck="false" autocomplete="url" placeholder="输入网址，例如 example.com" aria-describedby="address-help" />
-        <button id="open" type="submit">打开网页</button>
+        <label class="visually-hidden" for="address">网站地址</label>
+        <input id="address" type="text" inputmode="url" spellcheck="false" autocomplete="url"
+          placeholder="输入网址，例如 example.com" aria-describedby="address-help"
+          aria-keyshortcuts="Control+L Meta+L" autofocus />
+        <button id="open" class="primary" type="submit">打开网页</button>
         <span id="toolbar-page-title" class="toolbar-page-title">尚未打开网站</span>
-        <button id="go-to-assistant" class="text-button" type="button">前往助手</button>
+        <button id="go-to-assistant" class="text-button" type="button">
+          前往助手<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7 7 7-7-7-7"/></svg>
+        </button>
       </form>
     </header>
 
     <main class="workspace">
-      <section class="site-panel" aria-labelledby="site-heading">
-        <div class="site-placeholder">
-          <div class="placeholder-icon" aria-hidden="true">◎</div>
-          <h1 id="site-heading">在这里打开网站</h1>
-          <p>在上方输入网址，网页会显示在这个区域。</p>
-          <p id="address-help" class="hint">可输入以 http:// 或 https:// 开头的网址，也可直接输入网站域名。</p>
+      <section class="site-panel" aria-label="网站浏览区">
+        <div id="site-welcome" class="site-placeholder">
+          <svg class="welcome-art" viewBox="0 0 160 116" aria-hidden="true">
+            <rect x="18" y="16" width="122" height="82" rx="12" fill="#f7e5ce" stroke="none"/>
+            <rect x="10" y="8" width="122" height="82" rx="12" fill="#fffcf7"/>
+            <path d="M10 31h122M23 20h1m7 0h1m7 0h1M28 48h62M28 61h39M28 74h47"/>
+            <path d="M92 54l11 49 12-15 17 19 10-9-17-19 19-8z" fill="#97431c" stroke="#fff" stroke-width="4"/>
+          </svg>
+          <h2>在这里打开网站</h2>
+          <p>在上方输入网址，按回车或点“打开网页”。</p>
+          <p id="address-help" class="hint">试试输入 <b>example.com</b>，无需填写 https://</p>
+        </div>
+        <div id="site-failure" class="site-placeholder" hidden>
+          <h2>网页没有打开</h2>
+          <p>请检查上方的网址和网络连接。</p>
+          <p id="recovery-help" class="hint">要再试一次，请点右侧的“重试打开网页”。</p>
         </div>
       </section>
 
       <aside class="assistant" aria-labelledby="assistant-title">
-        <div class="assistant-heading">
-          <div class="assistant-tools">
-            <button id="back-to-address" class="text-button" type="button">返回网址栏</button>
-            <button id="larger-text" type="button" aria-pressed="false">放大界面文字</button>
-          </div>
+        <div class="assistant-tools">
+          <button id="back-to-address" class="text-button" type="button" title="Windows 按 Ctrl + L，Mac 按 ⌘ + L">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 18v-4a5 5 0 0 0-5-5H4m5-5L4 9l5 5"/></svg>返回网址栏
+          </button>
+          <button id="larger-text" type="button" aria-pressed="false">放大界面文字</button>
+        </div>
+        <div class="assistant-content">
           <h2 id="assistant-title">你好，我在这里帮你</h2>
+          <div class="status-card">
+            <div role="status" aria-atomic="true">
+              <span class="status-label">当前网页</span>
+              <strong id="page-title">尚未打开网站</strong>
+              <span id="status-text">等待输入网址</span>
+            </div>
+            <button id="retry" type="button" hidden>重试打开网页</button>
+          </div>
+          <div class="assistant-actions" role="group" aria-label="选择一个示例问题">
+            <button type="button" data-question="请帮我看懂当前页。">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/></svg>
+              看懂当前页<span>示例</span>
+            </button>
+            <button type="button" data-question="请帮我找我要办的事。">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+              找我要办的事<span>示例</span>
+            </button>
+          </div>
+          <form id="question-form" class="assistant-bottom" novalidate>
+            <label for="question">想问助手什么？</label>
+            <textarea id="question" rows="2" placeholder="例如，服务入口在哪里？"
+              aria-describedby="question-help question-result" required></textarea>
+            <p id="question-help">演示模式。问题不上传，暂不回答。</p>
+            <button id="ask" class="primary" type="submit">提出问题</button>
+            <p id="question-result" role="status" aria-atomic="true"></p>
+          </form>
         </div>
-        <div class="status-card" role="status" aria-live="polite">
-          <span class="status-label">当前网页</span>
-          <strong id="page-title">尚未打开网站</strong>
-          <span id="status-text">等待输入网址</span>
-        </div>
-        <button id="retry" type="button" hidden>重试打开网页</button>
-        <div class="assistant-actions" aria-label="演示问题">
-          <button type="button" data-question="请帮我看懂当前页。">看懂当前页</button>
-          <button type="button" data-question="请帮我找我要办的事。">找我要办的事</button>
-        </div>
-        <form id="question-form" class="assistant-bottom">
-          <label for="question">想问助手什么？</label>
-          <textarea id="question" rows="2" placeholder="例如，服务入口在哪里？" aria-describedby="question-help" required></textarea>
-          <p id="question-help">演示模式。问题仅在本窗口处理，页面问答将在后续接入。</p>
-          <button id="ask" type="submit">提出问题</button>
-          <p id="question-result" class="question-result" role="status"></p>
-        </form>
       </aside>
     </main>
 

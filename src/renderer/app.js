@@ -7,24 +7,44 @@ const retry = document.getElementById('retry');
 const toolbarPageTitle = document.getElementById('toolbar-page-title');
 const pageTitle = document.getElementById('page-title');
 const statusText = document.getElementById('status-text');
+const assistantContent = document.querySelector('.assistant-content');
 const largerText = document.getElementById('larger-text');
 const question = document.getElementById('question');
+const questionForm = document.getElementById('question-form');
 const questionResult = document.getElementById('question-result');
 let addressEdited = false;
+let lastState;
+
+function focusAddress() {
+  address.focus();
+  address.select();
+}
+
+function reveal(element) {
+  element.scrollIntoView({ block: 'nearest' });
+}
 
 function render(state) {
   const loading = state.status === 'loading';
+  const validationError = !addressEdited && state.validationError;
+  const active = document.activeElement;
   back.disabled = loading || !state.canGoBack;
   forward.disabled = loading || !state.canGoForward;
   reload.disabled = loading || !state.canReload;
-  retry.hidden = !state.retryUrl || Boolean(state.validationError);
-  if (!addressEdited && !state.validationError) address.value = state.url;
-  address.setAttribute('aria-invalid', String(Boolean(state.validationError)));
+  retry.hidden = !state.retryUrl || Boolean(validationError) || addressEdited;
+  if (!addressEdited && !validationError) address.value = state.url;
+  address.setAttribute('aria-invalid', String(Boolean(validationError)));
+  address.setAttribute('aria-describedby', validationError ? 'status-text' : 'address-help');
+  if (active.disabled || (active === retry && retry.hidden)) address.focus();
 
   const title = state.title || (state.url ? new URL(state.url).host : '尚未打开网站');
   toolbarPageTitle.textContent = title;
   toolbarPageTitle.title = title;
-  pageTitle.textContent = title;
+  if (pageTitle.textContent !== title) pageTitle.textContent = title;
+  pageTitle.title = title;
+  document.getElementById('site-welcome').hidden = Boolean(state.url);
+  document.getElementById('site-failure').hidden = !state.siteUnavailable;
+  document.getElementById('recovery-help').hidden = retry.hidden;
 
   const messages = {
     idle: '等待输入网址',
@@ -32,50 +52,76 @@ function render(state) {
     ready: '网页已打开',
     error: state.error || '网页打开失败',
   };
-  const status = state.validationError ? 'error' : state.status;
+  const status = validationError ? 'error' : state.status;
   const showNotice = state.notice && status === 'ready';
-  statusText.textContent = state.validationError || (showNotice ? state.notice : messages[status]);
+  const message = validationError || (showNotice ? state.notice : messages[status]);
+  if (message !== statusText.textContent) statusText.textContent = message;
   statusText.dataset.status = showNotice ? 'notice' : status;
+
+  if (validationError && addressForm.contains(active)) focusAddress();
+  if (!addressEdited && (addressForm.contains(document.activeElement) || active === retry)) {
+    assistantContent.scrollTop = 0;
+  }
+  if (lastState && state.url !== lastState.url) clearResult();
+  lastState = state;
 }
 
-address.addEventListener('input', () => { addressEdited = true; });
-addressForm.addEventListener('submit', async (event) => {
+address.addEventListener('input', () => {
+  if (addressEdited) return;
+  addressEdited = true;
+  // An error for the previous submission no longer describes this draft.
+  if (lastState) render(lastState);
+});
+addressForm.addEventListener('submit', (event) => {
   event.preventDefault();
   addressEdited = false;
-  await window.desktop.open(address.value);
+  window.desktop.open(address.value);
 });
-back.addEventListener('click', () => { addressEdited = false; window.desktop.back(); });
-forward.addEventListener('click', () => { addressEdited = false; window.desktop.forward(); });
-reload.addEventListener('click', () => { addressEdited = false; window.desktop.reload(); });
-retry.addEventListener('click', () => { addressEdited = false; window.desktop.retry(); });
+for (const [button, action] of [[back, 'back'], [forward, 'forward'], [reload, 'reload'], [retry, 'retry']]) {
+  button.addEventListener('click', () => {
+    addressEdited = false;
+    window.desktop[action]();
+  });
+}
 
-document.getElementById('go-to-assistant').addEventListener('click', () => question.focus());
-document.getElementById('back-to-address').addEventListener('click', () => address.focus());
+function focusQuestion() {
+  question.focus();
+  reveal(questionForm);
+}
+
+document.getElementById('go-to-assistant').addEventListener('click', focusQuestion);
+document.getElementById('back-to-address').addEventListener('click', focusAddress);
+window.desktop.onFocusAddress(focusAddress);
 largerText.addEventListener('click', () => {
   const enlarged = document.documentElement.classList.toggle('large-text');
   largerText.setAttribute('aria-pressed', String(enlarged));
+  largerText.textContent = enlarged ? '恢复原字号' : '放大界面文字';
+  reveal(largerText);
 });
 
-question.addEventListener('input', () => {
-  question.setCustomValidity('');
+function clearResult() {
+  question.removeAttribute('aria-invalid');
   questionResult.textContent = '';
-});
+}
+
+question.addEventListener('input', clearResult);
 for (const action of document.querySelectorAll('[data-question]')) {
   action.addEventListener('click', () => {
     question.value = action.dataset.question;
-    question.setCustomValidity('');
-    questionResult.textContent = '';
-    question.focus();
+    clearResult();
+    focusQuestion();
   });
 }
-document.getElementById('question-form').addEventListener('submit', (event) => {
+questionForm.addEventListener('submit', (event) => {
   event.preventDefault();
   if (!question.value.trim()) {
-    question.setCustomValidity('请输入想问的问题。');
-    question.reportValidity();
-    return;
+    question.setAttribute('aria-invalid', 'true');
+    questionResult.textContent = '请先输入问题，或选择上面的示例。';
+    question.focus();
+  } else {
+    questionResult.textContent = '演示问题已提交。你可以修改问题，再试一次。';
   }
-  questionResult.textContent = '演示问题已提交。页面问答接入后，这里会显示回答。';
+  reveal(questionResult);
 });
 
 window.desktop.onState(render);

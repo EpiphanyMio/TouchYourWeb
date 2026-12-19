@@ -7,6 +7,11 @@ contextBridge.exposeInMainWorld('desktop', {
   back: () => ipcRenderer.invoke('navigation:back'),
   forward: () => ipcRenderer.invoke('navigation:forward'),
   reload: () => ipcRenderer.invoke('navigation:reload'),
+  onFocusAddress: (callback) => {
+    const listener = () => callback();
+    ipcRenderer.on('navigation:focus-address', listener);
+    return () => ipcRenderer.removeListener('navigation:focus-address', listener);
+  },
   onState: (callback) => {
     const listener = (_event, value) => callback(value);
     ipcRenderer.on('navigation:state', listener);
