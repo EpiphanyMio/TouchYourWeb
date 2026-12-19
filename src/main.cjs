@@ -5,6 +5,7 @@ const { createReader } = require('./page-reader.cjs');
 const { startDemo } = require('./demo/server.cjs');
 const { DatabaseSync } = require('node:sqlite');
 const { createSearch } = require('./find-entry.cjs');
+const { createWorkbench } = require('./developer/window.cjs');
 
 const layout = { margin: 16, toolbar: 100, sidebar: 360, gap: 16 };
 let window;
@@ -14,6 +15,7 @@ let openRequest;
 let state;
 let reader;
 let database;
+let developer;
 let search;
 let demoServer;
 let pageKey = 0;
@@ -311,6 +313,19 @@ app.whenReady().then(() => {
       return { ok: false, error: '练习站暂时无法启动，请重新打开应用。' };
     }
   });
+  ipcMain.handle('developer:open', async (event) => {
+    assertInternalSender(event);
+    try {
+      developer ??= createWorkbench(database).catch((error) => {
+        developer = undefined;
+        throw error;
+      });
+      await (await developer).open(window);
+      return { ok: true };
+    } catch {
+      return { ok: false, error: '暂时无法打开工作台，请检查本机存储和网络权限。' };
+    }
+  });
 
   ipcMain.handle('navigation:get-state', (event) => {
     assertInternalSender(event);
@@ -353,7 +368,8 @@ app.whenReady().then(() => {
 
 app.on('before-quit', () => {
   search?.reset();
-  database?.close();
+  developer?.then((service) => service.close()).catch(() => {});
+  if (database?.isOpen) database.close();
   demoServer?.then((demo) => demo.close()).catch(() => {});
 });
 app.on('window-all-closed', () => {

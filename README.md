@@ -1,6 +1,6 @@
 # TouchYourWeb
 
-面向老年用户的通用网页辅助平台原型。顶部输入网址，中间的 Electron `WebContentsView` 独立加载网站，右侧助手列出当前页入口，选中后在原网页标出位置。
+面向老年用户的通用网页辅助平台原型。顶部输入网址，中间的 Electron `WebContentsView` 独立加载网站，右侧助手列出当前页入口，用户确认后在原网页标出位置。开发者在独立的工作台编辑任务，在自建站验证查询和填写。
 
 ## 按周查看
 
@@ -9,6 +9,7 @@
 | [Week 1 · 0.1.0](https://github.com/EpiphanyMio/TouchYourWeb/tree/week1/assistant-acceptance) | 导航、失败重试、大字与键盘提问 | [界面验收](docs/每周进度汇报/Week%201/界面验收.md) |
 | [Week 2 · 0.2.0](https://github.com/EpiphanyMio/TouchYourWeb/tree/week2/page-summary) | 页面概要、原页高亮、练习站和访谈提纲 | [验收与接口](docs/每周进度汇报/Week%202/README.md) |
 | [Week 3 · 0.3.0](https://github.com/EpiphanyMio/TouchYourWeb/tree/week3/find-entry) | 找入口、确认后定位、排除重选和本机记录 | [验收与接口](docs/每周进度汇报/Week%203/README.md) |
+| [Week 4 · 0.4.0](https://github.com/EpiphanyMio/TouchYourWeb/tree/week4/task-editor) | 工作台编辑、按版本保存、查询和填写示例 | [验收与接口](docs/每周进度汇报/Week%204/README.md) |
 
 ## 开发版启动
 
@@ -36,6 +37,10 @@ npm start
 
 PowerShell 执行策略拦截 `npm` 时，可改用 `npm.cmd ci`、`npm.cmd start`。当前只提供开发版，尚未生成安装包。
 首次启动若遇到 Electron 本机解压模块错误，见[Windows 解压步骤](docs/week-1-navigation.md#windows-解压模块报错时)。
+
+## 第 4 周验收
+
+点网页助手左上角“开发者工作台”。从标准版和简明版选择一个版本，按示例修改任务名称、步骤和结果条件。点“保存任务”后刷新，或从“已保存的任务”重新打开。`npm run test:tasks` 复测保存、版本过滤、两种练习页和错误分支。
 
 ## 第 3 周验收
 
@@ -66,4 +71,4 @@ PowerShell 执行策略拦截 `npm` 时，可改用 `npm.cmd ci`、`npm.cmd star
 - [每周分工与行动计划](docs/总规划/雏雁计划_每周分工与行动计划.docx)：逐周任务与验收语句。
 - [技术实现方案](docs/雏雁计划_双端系统代码与技术实现方案.md)：后续技术路线。
 
-运行 `npm test` 可检查网址校验、查找排序和记录保存。运行 `npm run test:navigation` 可在 Electron 中复测快速切换网页、失败重试和助手首屏。加上 `-- --public` 可同时检查两个公开网页的导航。
+运行 `npm test` 可检查网址校验、查找排序、任务持久化和接口。运行 `npm run test:navigation` 可在 Electron 中复测快速切换网页、失败重试和助手首屏。加上 `-- --public` 可同时检查两个公开网页的导航。

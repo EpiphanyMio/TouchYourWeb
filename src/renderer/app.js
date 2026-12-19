@@ -126,5 +126,13 @@ for (const button of document.querySelectorAll('[data-demo]')) {
   });
 }
 
+document.getElementById('developer').addEventListener('click', async () => {
+  const result = await window.desktop.openDeveloper();
+  if (!result.ok) {
+    statusText.textContent = result.error;
+    statusText.dataset.status = 'error';
+    reveal(statusText);
+  }
+});
 window.desktop.onState(render);
 window.desktop.getState().then(render);

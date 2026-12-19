@@ -2,6 +2,20 @@ const form = document.querySelector('form');
 const result = document.getElementById('result');
 const dialog = document.querySelector('dialog');
 
+if (new URL(location.href).searchParams.get('version') === 'v2') {
+  document.querySelector('.tag').textContent = '简明版 · 资料虚构';
+  for (const link of document.querySelectorAll('a[href]')) link.search = '?version=v2';
+  if (dialog) {
+    document.querySelector('label[for="name"]').textContent = '参加人姓名';
+    document.querySelector('label[for="date"]').textContent = '参加日期';
+    form.querySelector('button').textContent = '检查资料';
+    document.getElementById('confirm').textContent = '完成演示';
+  } else {
+    document.querySelector('label[for="keyword"]').textContent = '想查什么';
+    form.querySelector('button').textContent = '开始查询';
+  }
+}
+
 function showResult(text, success) {
   result.textContent = text;
   result.classList.toggle('warning', !success);

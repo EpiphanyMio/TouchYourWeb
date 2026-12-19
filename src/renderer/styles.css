@@ -74,6 +74,9 @@ input::placeholder, textarea::placeholder { color: var(--ink-muted); }
 }
 .brand { display: flex; margin: 0; align-items: center; gap: 8px; font-weight: 750; font-size: 18px; letter-spacing: -.5px; }
 .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; color: white; background: var(--accent); border-radius: 10px; font-size: 22px; }
+.product { display: grid; justify-items: center; align-content: center; }
+#developer { min-height: 36px; gap: 0; font-size: .9375rem; }
+#developer svg { margin-left: 3px; }
 .navigation { display: flex; gap: 6px; }
 .navigation button { min-height: 48px; white-space: nowrap; padding-inline: 10px; }
 .address-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; align-items: center; min-width: 0; }

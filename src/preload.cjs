@@ -10,6 +10,7 @@ contextBridge.exposeInMainWorld('desktop', {
   eraseSearches: () => ipcRenderer.invoke('search:erase'),
   highlight: (ref) => ipcRenderer.invoke('page:highlight', ref),
   openDemo: (page) => ipcRenderer.invoke('demo:open', page),
+  openDeveloper: () => ipcRenderer.invoke('developer:open'),
   back: () => ipcRenderer.invoke('navigation:back'),
   forward: () => ipcRenderer.invoke('navigation:forward'),
   reload: () => ipcRenderer.invoke('navigation:reload'),
