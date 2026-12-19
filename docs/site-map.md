@@ -41,7 +41,9 @@ flowchart LR
 | `package.json`、`package-lock.json` | 本周建立 | 开发命令和 Electron 锁定依赖；苏越。 |
 | `src/main.cjs`、`src/navigation.cjs` | 本周建立 | 窗口、外站视图、导航与网址校验；苏越。 |
 | `src/preload.cjs` | 本周建立 | 只向本地应用界面暴露导航方法；苏越。 |
-| `src/renderer/` | 已有 | 同一套 Mac/Windows 网页界面，已接导航状态，并可在右侧完成提问演示。 |
+| `src/renderer/` | 已有 | 大字网址栏、导航状态、焦点、字号与助手提问演示。巩品言负责界面交互，苏越提供导航接口。 |
+| `scripts/check-navigation.cjs` | 已有 | Electron 中复测导航、键盘操作、错误恢复和小窗口布局。 |
+| [第 1 周交接材料](每周进度汇报/Week%201/界面验收.md) | 已有 | 合并周报、界面核对、截图和待填写的试走与互测记录。 |
 | `test/navigation.test.cjs` | 本周建立 | 检查网址校验；苏越。 |
 | `docs/site-map.md`、`docs/screenshots/` | 本周建立 | 入口图和成功、失败场景窗口证据；苏越。 |
 | `docs/立项申请书.docx`、`docs/总规划/`、`docs/雏雁计划_双端系统代码与技术实现方案.md` | 已有 | 项目依据和逐周规划。 |
