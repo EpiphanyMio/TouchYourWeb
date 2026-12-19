@@ -49,13 +49,14 @@ async function checkKeyboardJourney(shell, site, base, restoreConnection) {
 
   // Start in the separate site, then use the same keystrokes as a user.
   const shortcut = [process.platform === 'darwin' ? 'meta' : 'control'];
+  const addressSelected = () => shell.isFocused() && evaluate(shell, () =>
+    document.activeElement.id === 'address' && document.activeElement.selectionStart === 0 &&
+    document.activeElement.selectionEnd === document.activeElement.value.length);
   site.webContents.focus();
   await frame();
   assert.ok(site.webContents.isFocused());
   press(site.webContents, 'L', shortcut);
-  await waitForState(shell, () => shell.isFocused() && evaluate(shell, () =>
-    document.activeElement.id === 'address' && document.activeElement.selectionStart === 0 &&
-    document.activeElement.selectionEnd === document.activeElement.value.length));
+  await waitForState(shell, addressSelected);
 
   await shell.insertText('file:///tmp/week1.txt');
   press(shell, 'Enter');
@@ -99,6 +100,7 @@ async function checkKeyboardJourney(shell, site, base, restoreConnection) {
   assert.match(await evaluate(shell, () => document.getElementById('question-result').textContent), /演示问题已提交/);
   press(shell, 'L', shortcut);
   await expectFocus('address');
+  assert.ok(await addressSelected(), '从助手返回时应选中整个网址');
   await shell.insertText(base + '/disconnect');
   press(shell, 'Enter');
   await waitForState(shell, (s) => s.status === 'error' && s.siteUnavailable);
@@ -106,6 +108,8 @@ async function checkKeyboardJourney(shell, site, base, restoreConnection) {
   assert.equal(site.getVisible(), false);
   assert.equal(await evaluate(shell, () => document.getElementById('site-failure').hidden), false);
   await expectVisible('#retry');
+  press(shell, 'L', shortcut);
+  await waitForState(shell, addressSelected);
   restoreConnection();
   await evaluate(shell, () => document.getElementById('retry').click());
   await waitForState(shell, (s) => s.status === 'ready' && s.url === base + '/disconnect');

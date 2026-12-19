@@ -91,6 +91,14 @@ function focusQuestion() {
 
 document.getElementById('go-to-assistant').addEventListener('click', focusQuestion);
 document.getElementById('back-to-address').addEventListener('click', focusAddress);
+// Handle local keystrokes synchronously, before the next edit. Only the
+// separate website needs the main-process shortcut notification.
+document.addEventListener('keydown', (event) => {
+  if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shift ||
+      event.isComposing || event.key.toLowerCase() !== 'l') return;
+  event.preventDefault();
+  focusAddress();
+});
 window.desktop.onFocusAddress(focusAddress);
 largerText.addEventListener('click', () => {
   const enlarged = document.documentElement.classList.toggle('large-text');

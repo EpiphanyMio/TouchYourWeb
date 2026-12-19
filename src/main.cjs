@@ -228,7 +228,6 @@ function createWindow() {
     return { action: 'deny' };
   });
   observeNavigation(siteView.webContents);
-  window.webContents.on('before-input-event', handleAddressShortcut);
   siteView.webContents.on('before-input-event', handleAddressShortcut);
 
   window.on('resize', resizeSiteView);

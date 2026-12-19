@@ -46,7 +46,7 @@ Windows 11 ARM64（内部版本 26300），Parallels 虚拟机，Node.js 24.11.1
 | `retry()` | `navigation:retry` | 无，主进程使用记录中的失败网址 | 打开后返回 `{ ok: true }`。没有可重试的网页时返回 `{ ok: false, error: '没有可以重试的网页。' }` |
 | `back()`、`forward()`、`reload()` | `navigation:back`、`navigation:forward`、`navigation:reload` | 无 | 返回调用时的状态；状态随后随导航事件更新。对应操作不可用时仍返回当前状态 |
 | `getState()`、`onState(callback)` | `navigation:get-state`、`navigation:state` | 状态订阅需要回调 | 获取或订阅状态，订阅返回取消函数 |
-| `onFocusAddress(callback)` | `navigation:focus-address` | 无参数回调 | 主进程捕获返回网址栏快捷键，只通知应用界面。返回取消订阅函数，无网络请求或错误响应 |
+| `onFocusAddress(callback)` | `navigation:focus-address` | 无参数回调 | 焦点在内置网页时，主进程捕获返回网址栏快捷键，只通知应用界面。焦点在应用界面时直接处理按键。返回取消订阅函数，无网络请求或错误响应 |
 
 状态的 `status` 为 `idle`、`loading`、`ready` 或 `error`。同时提供 `url`、`title`、`canGoBack`、`canGoForward`、`canReload`。加载错误用 `error` 和 `retryUrl`，输入校验错误用 `validationError`，页面弹窗等提示用 `notice`。
 
