@@ -1,0 +1,38 @@
+:root { color-scheme: light; font: 18px/1.5 "Microsoft YaHei", "PingFang SC", sans-serif; color: #173c35; background: #f8fbfa; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+header, nav, .inline, .brand { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+header, nav { background: white; padding: 16px 5%; }
+header { justify-content: space-between; }
+.brand { font-size: 1.2rem; font-weight: 700; gap: 8px; }
+.brand svg { width: 36px; }
+.tag { font-size: .85rem; background: #fff3d7; color: #764712; border-radius: 8px; padding: 5px 10px; }
+nav { gap: 18px; border-bottom: 1px solid #cee1dc; padding-block: 0; }
+nav a { line-height: 46px; text-decoration: none; border-bottom: 3px solid transparent; }
+nav a[aria-current] { border-color: #146b58; font-weight: bold; }
+#reset { margin-left: auto; border: none; background: transparent; font-size: .92rem; }
+main { padding: 26px 5%; max-width: 980px; margin: auto; }
+h1, h2, p { margin: 0; }
+h1 { font-size: 1.65rem; }
+h2 { margin: 22px 0 12px; font-size: 1.2rem; }
+p { margin-top: 8px; color: #385b55; }
+.intro { border: 1px solid #c1e0d5; background: #e9f6ef; border-radius: 16px; padding: clamp(18px, 3.5vw, 32px); }
+button, input { font: inherit; color: inherit; min-height: 48px; border: 1px solid #718e83; border-radius: 8px; padding: 8px 14px; background: white; }
+button, a { color: #115c4d; cursor: pointer; }
+button:hover, a:hover { text-decoration: underline; }
+.primary { background: #156954; font-weight: 700; color: white; border-color: #156954; padding-inline: 22px; }
+:focus-visible { outline: 3px solid #174cbd; outline-offset: 3px; }
+label { display: block; margin: 16px 0 6px; font-weight: bold; }
+input { width: 100%; min-width: 0; }
+input::placeholder { color: #566c65; }
+.inline input { flex: 1 1 140px; }
+.inline button { flex-shrink: 0; }
+#appointment button, dialog .inline { margin-top: 20px; }
+#result:not(:empty) { margin-top: 18px; padding: 14px; border-radius: 8px; background: white; color: #155d4e; font-weight: bold; }
+#result.warning { color: #972f1d; }
+.services { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); }
+.services > * { padding: 16px; text-decoration: none; background: white; border: 1px solid #b6cec6; border-radius: 12px; text-align: left; }
+.services span { display: block; font-size: .9rem; color: #445f57; margin-top: 6px; }
+dialog { width: min(90vw, 470px); border: 0; border-radius: 16px; padding: 26px; color: inherit; }
+dialog h2 { margin: 0; }
+dialog::backdrop { background: #12251fcc; }

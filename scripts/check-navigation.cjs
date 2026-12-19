@@ -271,6 +271,8 @@ async function checkNavigation() {
     const base = `http://127.0.0.1:${server.address().port}`;
     const window = BrowserWindow.getAllWindows()[0];
     const shell = window.webContents;
+    // Keep requestAnimationFrame available on a covered test desktop.
+    shell.setBackgroundThrottling(false);
     await waitForState(shell, (state) => state.status === 'idle');
     const disabledButtons = () => evaluate(shell, () =>
       ['back', 'forward', 'reload'].map((id) => document.getElementById(id).disabled));
@@ -310,6 +312,11 @@ async function checkNavigation() {
     server.close();
   }
 }
+
+setTimeout(() => {
+  console.error('导航回归测试超时。');
+  app.exit(1);
+}, process.argv.includes('--public') ? 180000 : 45000).unref();
 
 app.whenReady().then(checkNavigation).then(
   () => app.exit(0),

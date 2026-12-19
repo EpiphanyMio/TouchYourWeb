@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>服务查询 · 青枫社区服务站（演示）</title>
+    <link rel="stylesheet" href="/demo/site.css" />
+    <script defer src="/demo/site.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#16735f" d="M19 34C4 36 1 20 3 11c10-1 16 5 16 14C19 12 26 4 38 5c1 13-1 27-16 29z"/><path d="M20 38V26m0 4L9 18m11 8 11-14" stroke="#fff" stroke-width="2" fill="none"/></svg>
+        青枫社区服务站
+      </div>
+      <span class="tag">演示站 · 资料虚构</span>
+    </header>
+    <nav aria-label="社区服务">
+      <a href="/demo/search" aria-current="page">服务查询</a>
+      <a href="/demo/appointment">活动预约</a>
+      <button type="button" id="reset">重置演示</button>
+    </nav>
+    <main>
+      <section class="intro">
+        <h1>您想了解什么？</h1>
+        <p>查询服务站的开放时间、交通路线和活动安排。</p>
+        <form id="search" novalidate>
+          <label for="keyword">查询内容</label>
+          <div class="inline">
+            <input id="keyword" type="search" autocomplete="off" maxlength="40" placeholder="例如，营业时间" />
+            <button class="primary" type="submit">查询服务</button>
+          </div>
+        </form>
+        <p id="result" role="status" aria-atomic="true"></p>
+      </section>
+      <h2>常用服务</h2>
+      <div class="services">
+        <button type="button" data-topic="营业时间"><b>营业时间</b><span>查看工作日安排</span></button>
+        <button type="button" data-topic="交通路线"><b>交通路线</b><span>查看到站方式</span></button>
+        <a href="/demo/appointment"><b>预约活动</b><span>报名手工体验课</span></a>
+      </div>
+    </main>
+  </body>
+</html>

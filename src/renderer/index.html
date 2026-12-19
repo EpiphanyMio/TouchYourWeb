@@ -49,6 +49,10 @@
           <h2>在这里打开网站</h2>
           <p>在上方输入网址，按回车或点“打开网页”。</p>
           <p id="address-help" class="hint">试试输入 <b>example.com</b>，无需填写 https://</p>
+          <div class="practice">
+            <button type="button" data-demo="search">练习查询</button>
+            <button type="button" data-demo="appointment">练习预约</button>
+          </div>
         </div>
         <div id="site-failure" class="site-placeholder" hidden>
           <h2>网页没有打开</h2>
@@ -74,6 +78,14 @@
             </div>
             <button id="retry" type="button" hidden>重试打开网页</button>
           </div>
+          <section id="page-summary" aria-labelledby="summary-title" hidden>
+            <div class="summary-heading">
+              <h3 id="summary-title">页面概要</h3>
+              <button type="button" class="text-button" id="refresh-summary">重新读取</button>
+            </div>
+            <p id="summary-note" role="status"></p>
+            <div id="summary-list"></div>
+          </section>
           <div class="assistant-actions" role="group" aria-label="选择一个示例问题">
             <button type="button" data-question="请帮我看懂当前页。">
               <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/></svg>
@@ -88,14 +100,23 @@
             <label for="question">想问助手什么？</label>
             <textarea id="question" rows="2" placeholder="例如，服务入口在哪里？"
               aria-describedby="question-help question-result" required></textarea>
-            <p id="question-help">演示模式。问题不上传，暂不回答。</p>
+            <p id="question-help">提问为本地演示。查看真实入口请用页面概要。</p>
             <button id="ask" class="primary" type="submit">提出问题</button>
             <p id="question-result" role="status" aria-atomic="true"></p>
           </form>
+          <details class="practice-more">
+            <summary>打开练习网站</summary>
+            <div class="practice">
+              <button type="button" data-demo="search">练习查询</button>
+              <button type="button" data-demo="appointment">练习预约</button>
+            </div>
+          </details>
+          <p id="demo-note" role="status"></p>
         </div>
       </aside>
     </main>
 
+    <script src="summary.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

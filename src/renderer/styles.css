@@ -141,3 +141,22 @@ input::placeholder, textarea::placeholder { color: var(--ink-muted); }
   .assistant-actions { margin: 10px 0; }
   .welcome-art { width: 110px; }
 }
+
+.practice, .summary-heading { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.practice { justify-content: center; margin-top: 16px; }
+.practice button { color: var(--accent); }
+.practice-more { margin-top: 16px; border-top: 1px solid var(--border); }
+.practice-more summary { padding: 12px 4px; cursor: pointer; font-weight: 600; color: var(--accent); }
+.practice-more .practice { margin-top: 0; }
+#demo-note:empty { display: none; }
+#page-summary { margin: 10px 0 18px; }
+.summary-heading { justify-content: space-between; }
+.summary-heading h3 { margin: 0; font-size: 1.125rem; }
+.summary-heading button { font-size: .9375rem; }
+#summary-note { margin: 0 0 9px; font-size: .9375rem; color: var(--ink-muted); line-height: 1.5; overflow-wrap: anywhere; }
+#summary-list { display: grid; gap: 7px; }
+#summary-list button { text-align: left; justify-content: flex-start; gap: 10px; padding: 9px; }
+#summary-list span { font-weight: 500; flex: none; color: #175a53; background: #e6f5f0; font-size: .875rem; border-radius: 5px; padding: 3px 6px; }
+#summary-list strong { overflow-wrap: anywhere; line-height: 1.45; }
+#summary-list .selected { border: 2px solid #245bb9; background: #f2f7ff; }
+@media (max-height: 680px) { .site-panel { overflow: auto; } .site-placeholder { padding: 14px; } }

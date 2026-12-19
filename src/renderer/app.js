@@ -63,6 +63,7 @@ function render(state) {
     assistantContent.scrollTop = 0;
   }
   if (lastState && state.url !== lastState.url) clearResult();
+  pageSummary.update(state);
   lastState = state;
 }
 
@@ -131,6 +132,18 @@ questionForm.addEventListener('submit', (event) => {
   }
   reveal(questionResult);
 });
+
+for (const button of document.querySelectorAll('[data-demo]')) {
+  button.addEventListener('click', async () => {
+    addressEdited = false;
+    focusAddress();
+    document.querySelector('.practice-more').open = false;
+    const result = await window.desktop.openDemo(button.dataset.demo);
+    const note = document.getElementById('demo-note');
+    note.textContent = result.ok ? '' : result.error;
+    if (!result.ok) reveal(note);
+  });
+}
 
 window.desktop.onState(render);
 window.desktop.getState().then(render);

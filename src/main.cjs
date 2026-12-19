@@ -1,6 +1,8 @@
 const path = require('node:path');
 const { app, BrowserWindow, WebContentsView, ipcMain, session } = require('electron');
 const { normalizeHttpUrl, isHttpUrl } = require('./navigation.cjs');
+const { createReader } = require('./page-reader.cjs');
+const { startDemo } = require('./demo/server.cjs');
 
 const layout = { margin: 16, toolbar: 100, sidebar: 360, gap: 16 };
 let window;
@@ -8,6 +10,19 @@ let siteView;
 let siteAttached = false;
 let openRequest;
 let state;
+let reader;
+let demoServer;
+let pageKey = 0;
+
+function getDemo() {
+  if (!demoServer) {
+    demoServer = startDemo().catch((error) => {
+      demoServer = undefined;
+      throw error;
+    });
+  }
+  return demoServer;
+}
 
 function publishState(change = {}) {
   state = { ...state, ...change };
@@ -122,6 +137,7 @@ function observeNavigation(site) {
   let committed = false;
   site.on('did-start-navigation', ({ url, isMainFrame, isSameDocument }) => {
     if (!isMainFrame || isSameDocument || !isHttpUrl(url)) return;
+    reader.invalidate();
     if (openRequest?.url === url) openRequest.started = true;
     else if (openRequest?.started) finishOpen({ ok: false, error: '网页已转到另一个地址。' });
     committed = false;
@@ -157,14 +173,15 @@ function observeNavigation(site) {
   });
   site.on('did-finish-load', () => {
     if (committed && state.status === 'loading') {
-      publishState({ status: 'ready', url: site.getURL(), title: site.getTitle() });
+      publishState({ status: 'ready', url: site.getURL(), title: site.getTitle(), pageKey: ++pageKey });
       finishOpen({ ok: true });
     }
   });
   site.on('did-navigate-in-page', (_event, url, isMainFrame) => {
     if (!isMainFrame || !isHttpUrl(url)) return;
     if (state.status === 'ready' || (state.status === 'loading' && committed)) {
-      publishState({ url, title: site.getTitle(), validationError: '', notice: '' });
+      reader.invalidate();
+      publishState({ url, title: site.getTitle(), validationError: '', notice: '', pageKey: ++pageKey });
       if (state.status === 'ready' && openRequest?.url === url) finishOpen({ ok: true });
     }
   });
@@ -223,6 +240,7 @@ function createWindow() {
     },
   });
   siteView.setBackgroundColor('#ffffff');
+  reader = createReader(siteView.webContents, () => state);
   siteView.webContents.setWindowOpenHandler(() => {
     publishState({ notice: '此网站尝试打开新窗口；当前原型未开放该操作。' });
     return { action: 'deny' };
@@ -232,6 +250,7 @@ function createWindow() {
 
   window.on('resize', resizeSiteView);
   window.on('closed', () => {
+    reader.invalidate();
     if (siteView && !siteView.webContents.isDestroyed()) siteView.webContents.close();
     siteView = null;
     window = null;
@@ -247,6 +266,29 @@ function createWindow() {
 
 app.whenReady().then(() => {
   session.defaultSession.setPermissionRequestHandler((_webContents, _permission, callback) => callback(false));
+  session.defaultSession.on('will-download', (event, _item, source) => {
+    event.preventDefault();
+    if (siteView && source === siteView.webContents) publishState({ notice: '当前版本不支持下载文件。' });
+  });
+
+  ipcMain.handle('page:read', (event) => {
+    assertInternalSender(event);
+    return reader.read();
+  });
+  ipcMain.handle('page:highlight', (event, ref) => {
+    assertInternalSender(event);
+    return reader.highlight(ref);
+  });
+  ipcMain.handle('demo:open', async (event, page) => {
+    assertInternalSender(event);
+    if (!['search', 'appointment'].includes(page)) return { ok: false, error: '没有这个练习页面。' };
+    try {
+      const demo = await getDemo();
+      return navigate(demo.origin + '/demo/' + page);
+    } catch {
+      return { ok: false, error: '练习站暂时无法启动，请重新打开应用。' };
+    }
+  });
 
   ipcMain.handle('navigation:get-state', (event) => {
     assertInternalSender(event);
@@ -287,6 +329,9 @@ app.whenReady().then(() => {
   });
 });
 
+app.on('before-quit', () => {
+  demoServer?.then((demo) => demo.close()).catch(() => {});
+});
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
 });

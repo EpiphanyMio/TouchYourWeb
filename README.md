@@ -1,6 +1,13 @@
 # TouchYourWeb
 
-面向老年用户的通用网页辅助平台原型。第 1 周版本可在同一窗口打开不同的 HTTP(S) 网站，并提供返回、前进、刷新、加载状态和失败重试。目标网站由中间独立的 Electron `WebContentsView` 加载，右侧提供可用键盘操作的提问演示。
+面向老年用户的通用网页辅助平台原型。顶部输入网址，中间的 Electron `WebContentsView` 独立加载网站，右侧助手列出当前页入口，选中后在原网页标出位置。
+
+## 按周查看
+
+| 版本 | 已交付的功能 | 周报与证据 |
+| --- | --- | --- |
+| [Week 1 · 0.1.0](https://github.com/EpiphanyMio/TouchYourWeb/tree/week1/assistant-acceptance) | 导航、失败重试、大字与键盘提问 | [界面验收](docs/每周进度汇报/Week%201/界面验收.md) |
+| [Week 2 · 0.2.0](https://github.com/EpiphanyMio/TouchYourWeb/tree/week2/page-summary) | 页面概要、原页高亮、练习站和访谈提纲 | [验收与接口](docs/每周进度汇报/Week%202/README.md) |
 
 ## 开发版启动
 
@@ -29,7 +36,11 @@ npm start
 PowerShell 执行策略拦截 `npm` 时，可改用 `npm.cmd ci`、`npm.cmd start`。当前只提供开发版，尚未生成安装包。
 首次启动若遇到 Electron 本机解压模块错误，见[Windows 解压步骤](docs/week-1-navigation.md#windows-解压模块报错时)。
 
-## 验收操作
+## 第 2 周验收
+
+从启动页打开“练习查询”或“练习预约”，也可以在助手下方展开“打开练习网站”。选择“页面概要”中的项目，确认原页只滚动并标出控件。点“重置演示”可重来。打开其他网页后，点“重新读取”更新概要。运行 `npm run test:summary` 检查本地功能，加上 `-- --public` 可复测公开网站。
+
+## 第 1 周验收操作
 
 1. 按上述命令打开应用，确认右侧显示“你好，我在这里帮你”和“当前网页”。
 2. 输入 `example.com` 后按回车。加载完成后，顶部应显示 `https://example.com/` 和 `Example Domain`，右侧显示“网页已打开”。
@@ -38,7 +49,7 @@ PowerShell 执行策略拦截 `npm` 时，可改用 `npm.cmd ci`、`npm.cmd star
 5. 输入 `https://touchyourweb-week1.invalid/` 并打开，确认右侧给出错误原因和“重试打开网页”。点重试应重新请求相同网址。该示例地址预期持续失败。
 6. 输入 `file:///tmp/week1.txt`，确认右侧提示“只支持 http 或 https 网站地址”。改回有效地址即可继续。
 
-右侧的“当前网页”显示真实标题与导航状态，提问演示在本地运行，页面内容提取和 AI 留待后续接入。外部网页与应用界面由不同的 WebContents 承载，外站视图关闭 Node 集成，启用上下文隔离和沙箱，弹出的新窗口及权限请求暂时被拒绝。
+右侧的“当前网页”显示真实标题与导航状态，“页面概要”来自实际控件，提问为本地演示。外部网页与应用界面由不同的 WebContents 承载，外站视图关闭 Node 集成，启用上下文隔离和沙箱。
 
 ## 文件与后续页面
 
