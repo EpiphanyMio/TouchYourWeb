@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | [Week 1 · 0.1.0](https://github.com/EpiphanyMio/TouchYourWeb/tree/week1/assistant-acceptance) | 导航、失败重试、大字与键盘提问 | [界面验收](docs/每周进度汇报/Week%201/界面验收.md) |
 | [Week 2 · 0.2.0](https://github.com/EpiphanyMio/TouchYourWeb/tree/week2/page-summary) | 页面概要、原页高亮、练习站和访谈提纲 | [验收与接口](docs/每周进度汇报/Week%202/README.md) |
+| [Week 3 · 0.3.0](https://github.com/EpiphanyMio/TouchYourWeb/tree/week3/find-entry) | 找入口、确认后定位、排除重选和本机记录 | [验收与接口](docs/每周进度汇报/Week%203/README.md) |
 
 ## 开发版启动
 
@@ -36,6 +37,10 @@ npm start
 PowerShell 执行策略拦截 `npm` 时，可改用 `npm.cmd ci`、`npm.cmd start`。当前只提供开发版，尚未生成安装包。
 首次启动若遇到 Electron 本机解压模块错误，见[Windows 解压步骤](docs/week-1-navigation.md#windows-解压模块报错时)。
 
+## 第 3 周验收
+
+在“练习查询”中提问“营业时间在哪里？”，选择“查找入口”，再点“带我过去”。试试“预约”和“不是这个”。`npm run demo:find` 在独立的临时窗口逐步演示。`npm run test:find -- --public` 可复测两种公开网站。
+
 ## 第 2 周验收
 
 从启动页打开“练习查询”或“练习预约”，也可以在助手下方展开“打开练习网站”。选择“页面概要”中的项目，确认原页只滚动并标出控件。点“重置演示”可重来。打开其他网页后，点“重新读取”更新概要。运行 `npm run test:summary` 检查本地功能，加上 `-- --public` 可复测公开网站。
@@ -45,11 +50,11 @@ PowerShell 执行策略拦截 `npm` 时，可改用 `npm.cmd ci`、`npm.cmd star
 1. 按上述命令打开应用，确认右侧显示“你好，我在这里帮你”和“当前网页”。
 2. 输入 `example.com` 后按回车。加载完成后，顶部应显示 `https://example.com/` 和 `Example Domain`，右侧显示“网页已打开”。
 3. 在同一窗口输入 `https://www.iana.org/domains/reserved`，点“打开网页”。确认顶部显示 `IANA-managed Reserved Domains` 和实际网址。点“返回”回到 Example Domain，点“前进”回到 IANA，再点“刷新”重新加载。
-4. 选择“前往助手”。焦点应进入提问框。可自行输入问题，也可选择“看懂当前页”或“找我要办的事”带入示例问题。点“提出问题”后应显示演示反馈。试用“放大界面文字”“恢复原字号”和“返回网址栏”。在网页里也能按 Windows 的 `Ctrl+L` 或 Mac 的 `⌘+L` 回到网址栏并选中原地址。
+4. 选择“前往助手”。焦点应进入提问框。第 1 周版可提交示例问题。第 3 周起可输入“Domains 在哪里？”并点“查找入口”，查看匹配项或未找到提示。试用“放大界面文字”“恢复原字号”和“返回网址栏”。在网页里也能按 Windows 的 `Ctrl+L` 或 Mac 的 `⌘+L` 回到网址栏并选中原地址。
 5. 输入 `https://touchyourweb-week1.invalid/` 并打开，确认右侧给出错误原因和“重试打开网页”。点重试应重新请求相同网址。该示例地址预期持续失败。
 6. 输入 `file:///tmp/week1.txt`，确认右侧提示“只支持 http 或 https 网站地址”。改回有效地址即可继续。
 
-右侧的“当前网页”显示真实标题与导航状态，“页面概要”来自实际控件，提问为本地演示。外部网页与应用界面由不同的 WebContents 承载，外站视图关闭 Node 集成，启用上下文隔离和沙箱。
+右侧的“当前网页”显示真实标题与导航状态，“页面概要”来自实际控件，提问使用本机文字匹配，尚未接入 AI。请勿输入个人资料。可在“示例问题和本机记录”清空查找记录。外部网页与应用界面由不同的 WebContents 承载，外站视图关闭 Node 集成，启用上下文隔离和沙箱。
 
 ## 文件与后续页面
 
@@ -61,4 +66,4 @@ PowerShell 执行策略拦截 `npm` 时，可改用 `npm.cmd ci`、`npm.cmd star
 - [每周分工与行动计划](docs/总规划/雏雁计划_每周分工与行动计划.docx)：逐周任务与验收语句。
 - [技术实现方案](docs/雏雁计划_双端系统代码与技术实现方案.md)：后续技术路线。
 
-运行 `npm test` 可检查网址校验。运行 `npm run test:navigation` 可在 Electron 中复测快速切换网页、失败重试和助手首屏。加上 `-- --public` 可同时检查两个公开网页的导航。
+运行 `npm test` 可检查网址校验、查找排序和记录保存。运行 `npm run test:navigation` 可在 Electron 中复测快速切换网页、失败重试和助手首屏。加上 `-- --public` 可同时检查两个公开网页的导航。

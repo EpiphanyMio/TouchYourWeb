@@ -11,7 +11,6 @@ const assistantContent = document.querySelector('.assistant-content');
 const largerText = document.getElementById('larger-text');
 const question = document.getElementById('question');
 const questionForm = document.getElementById('question-form');
-const questionResult = document.getElementById('question-result');
 let addressEdited = false;
 let lastState;
 
@@ -62,7 +61,6 @@ function render(state) {
   if (!addressEdited && (addressForm.contains(document.activeElement) || active === retry)) {
     assistantContent.scrollTop = 0;
   }
-  if (lastState && state.url !== lastState.url) clearResult();
   pageSummary.update(state);
   lastState = state;
 }
@@ -108,30 +106,13 @@ largerText.addEventListener('click', () => {
   reveal(largerText);
 });
 
-function clearResult() {
-  question.removeAttribute('aria-invalid');
-  questionResult.textContent = '';
-}
-
-question.addEventListener('input', clearResult);
 for (const action of document.querySelectorAll('[data-question]')) {
   action.addEventListener('click', () => {
     question.value = action.dataset.question;
-    clearResult();
+    entryFinder.reset();
     focusQuestion();
   });
 }
-questionForm.addEventListener('submit', (event) => {
-  event.preventDefault();
-  if (!question.value.trim()) {
-    question.setAttribute('aria-invalid', 'true');
-    questionResult.textContent = '请先输入问题，或选择上面的示例。';
-    question.focus();
-  } else {
-    questionResult.textContent = '演示问题已提交。你可以修改问题，再试一次。';
-  }
-  reveal(questionResult);
-});
 
 for (const button of document.querySelectorAll('[data-demo]')) {
   button.addEventListener('click', async () => {

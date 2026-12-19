@@ -1,6 +1,6 @@
 {
   "name": "touch-your-web",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "帮助老年人使用不同网站的桌面网页助手原型",
   "main": "src/main.cjs",
@@ -8,7 +8,9 @@
     "start": "electron .",
     "test": "node --test",
     "test:navigation": "electron scripts/check-navigation.cjs",
-    "test:summary": "electron scripts/check-summary.cjs"
+    "test:summary": "electron scripts/check-summary.cjs",
+    "test:find": "electron scripts/check-find.cjs",
+    "demo:find": "electron scripts/check-find.cjs --walkthrough"
   },
   "devDependencies": {
     "electron": "45.3.3"

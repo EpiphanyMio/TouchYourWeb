@@ -3,6 +3,8 @@ const { app, BrowserWindow, WebContentsView, ipcMain, session } = require('elect
 const { normalizeHttpUrl, isHttpUrl } = require('./navigation.cjs');
 const { createReader } = require('./page-reader.cjs');
 const { startDemo } = require('./demo/server.cjs');
+const { DatabaseSync } = require('node:sqlite');
+const { createSearch } = require('./find-entry.cjs');
 
 const layout = { margin: 16, toolbar: 100, sidebar: 360, gap: 16 };
 let window;
@@ -11,6 +13,8 @@ let siteAttached = false;
 let openRequest;
 let state;
 let reader;
+let database;
+let search;
 let demoServer;
 let pageKey = 0;
 
@@ -137,6 +141,7 @@ function observeNavigation(site) {
   let committed = false;
   site.on('did-start-navigation', ({ url, isMainFrame, isSameDocument }) => {
     if (!isMainFrame || isSameDocument || !isHttpUrl(url)) return;
+    search?.reset();
     reader.invalidate();
     if (openRequest?.url === url) openRequest.started = true;
     else if (openRequest?.started) finishOpen({ ok: false, error: '网页已转到另一个地址。' });
@@ -180,6 +185,7 @@ function observeNavigation(site) {
   site.on('did-navigate-in-page', (_event, url, isMainFrame) => {
     if (!isMainFrame || !isHttpUrl(url)) return;
     if (state.status === 'ready' || (state.status === 'loading' && committed)) {
+      search?.reset();
       reader.invalidate();
       publishState({ url, title: site.getTitle(), validationError: '', notice: '', pageKey: ++pageKey });
       if (state.status === 'ready' && openRequest?.url === url) finishOpen({ ok: true });
@@ -241,6 +247,13 @@ function createWindow() {
   });
   siteView.setBackgroundColor('#ffffff');
   reader = createReader(siteView.webContents, () => state);
+  try {
+    database ??= new DatabaseSync(path.join(app.getPath('userData'), 'touchyourweb.sqlite'));
+    search = createSearch(reader, database);
+  } catch {
+    // Keep manual navigation and the page summary usable on a read-only disk.
+    search = undefined;
+  }
   siteView.webContents.setWindowOpenHandler(() => {
     publishState({ notice: '此网站尝试打开新窗口；当前原型未开放该操作。' });
     return { action: 'deny' };
@@ -250,6 +263,7 @@ function createWindow() {
 
   window.on('resize', resizeSiteView);
   window.on('closed', () => {
+    search?.reset();
     reader.invalidate();
     if (siteView && !siteView.webContents.isDestroyed()) siteView.webContents.close();
     siteView = null;
@@ -273,8 +287,16 @@ app.whenReady().then(() => {
 
   ipcMain.handle('page:read', (event) => {
     assertInternalSender(event);
+    search?.reset();
     return reader.read();
   });
+  for (const method of ['find', 'respond', 'erase']) {
+    ipcMain.handle('search:' + method, (event, data) => {
+      assertInternalSender(event);
+      if (!search) return { ok: false, error: '无法使用本机记录，请检查存储权限。仍可查看页面概要。' };
+      return search[method](data);
+    });
+  }
   ipcMain.handle('page:highlight', (event, ref) => {
     assertInternalSender(event);
     return reader.highlight(ref);
@@ -330,6 +352,8 @@ app.whenReady().then(() => {
 });
 
 app.on('before-quit', () => {
+  search?.reset();
+  database?.close();
   demoServer?.then((demo) => demo.close()).catch(() => {});
 });
 app.on('window-all-closed', () => {

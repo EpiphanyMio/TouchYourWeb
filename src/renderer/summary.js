@@ -22,6 +22,7 @@ const pageSummary = (() => {
       name.textContent = item.name;
       button.append(kind, name);
       button.addEventListener('click', async () => {
+        entryFinder.unselect();
         const before = generation;
         const result = await window.desktop.highlight({ id: item.id, pageVersion: snapshot.pageVersion });
         if (before !== generation) return;
@@ -36,6 +37,7 @@ const pageSummary = (() => {
     }
   }
   async function read() {
+    entryFinder.reset();
     const request = ++generation;
     list.replaceChildren();
     note.textContent = '正在读取页面…';
@@ -47,12 +49,18 @@ const pageSummary = (() => {
 
   refresh.addEventListener('click', read);
   return {
+    showSearchPage(snapshot) {
+      generation++;
+      list.replaceChildren();
+      show(snapshot);
+    },
     update(state) {
       const next = state.status === 'ready' ? state.pageKey : undefined;
       if (key === next) return;
       key = next;
       panel.hidden = key === undefined;
       if (panel.hidden) {
+        entryFinder.reset();
         generation++;
         list.replaceChildren();
       } else {

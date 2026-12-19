@@ -95,9 +95,10 @@ async function checkKeyboardJourney(shell, site, base, restoreConnection) {
   press(shell, 'Tab');
   await expectFocus('ask');
   press(shell, 'Enter');
-  await frame();
+  await waitForState(shell, () => evaluate(shell, () =>
+    document.getElementById('question-result').textContent.includes('没找到')));
   await expectVisible('#question-result');
-  assert.match(await evaluate(shell, () => document.getElementById('question-result').textContent), /演示问题已提交/);
+  await expectFocus('question');
   press(shell, 'L', shortcut);
   await expectFocus('address');
   assert.ok(await addressSelected(), '从助手返回时应选中整个网址');
@@ -135,6 +136,7 @@ async function checkAssistant(window, site, base, restoreConnection) {
     const toggle = document.getElementById('larger-text');
     const enlarged = toggle.getAttribute('aria-pressed') === 'true';
     const fontSize = parseFloat(getComputedStyle(question).fontSize);
+    document.querySelector('[data-question]').closest('details').open = true;
     document.querySelector('[data-question]').click();
     const preset = question.value;
     document.getElementById('ask').click();
@@ -152,9 +154,9 @@ async function checkAssistant(window, site, base, restoreConnection) {
   });
   assert.equal(result.enlarged, true);
   assert.ok(result.fontSize > normalSize);
-  assert.match(result.preset, /看懂当前页/);
-  assert.match(result.message, /演示问题已提交/);
-  assert.match(result.secondPreset, /找我要办的事/);
+  assert.match(result.preset, /营业时间/);
+  assert.match(result.message, /正在当前网页查找/);
+  assert.match(result.secondPreset, /预约/);
   assert.equal(result.focus, 'address');
   assert.equal(result.horizontalOverflow, false);
   const bounds = site.getBounds();

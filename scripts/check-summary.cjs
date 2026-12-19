@@ -14,7 +14,11 @@ runDesktop(async ({ ui, site, page, open, capture }) => {
   async function markFirst(name, index = 0) {
     await summaryReady();
     const before = site().getURL();
-    await ui((i) => document.querySelectorAll('#summary-list button')[i].click(), index);
+    await ui((i) => {
+      const button = document.querySelectorAll('#summary-list button')[i];
+      button.scrollIntoView({ block: 'nearest' });
+      button.click();
+    }, index);
     await until(() => ui(() => document.querySelector('#summary-list .selected')?.textContent), '列表项高亮');
     assert.equal(site().getURL(), before);
     assert.ok(await page(() => document.getAnimations().some((a) =>
