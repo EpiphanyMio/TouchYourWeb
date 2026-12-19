@@ -7,6 +7,9 @@ const retry = document.getElementById('retry');
 const toolbarPageTitle = document.getElementById('toolbar-page-title');
 const pageTitle = document.getElementById('page-title');
 const statusText = document.getElementById('status-text');
+const largerText = document.getElementById('larger-text');
+const question = document.getElementById('question');
+const questionResult = document.getElementById('question-result');
 let addressEdited = false;
 
 function render(state) {
@@ -45,6 +48,35 @@ back.addEventListener('click', () => { addressEdited = false; window.desktop.bac
 forward.addEventListener('click', () => { addressEdited = false; window.desktop.forward(); });
 reload.addEventListener('click', () => { addressEdited = false; window.desktop.reload(); });
 retry.addEventListener('click', () => { addressEdited = false; window.desktop.retry(); });
+
+document.getElementById('go-to-assistant').addEventListener('click', () => question.focus());
+document.getElementById('back-to-address').addEventListener('click', () => address.focus());
+largerText.addEventListener('click', () => {
+  const enlarged = document.documentElement.classList.toggle('large-text');
+  largerText.setAttribute('aria-pressed', String(enlarged));
+});
+
+question.addEventListener('input', () => {
+  question.setCustomValidity('');
+  questionResult.textContent = '';
+});
+for (const action of document.querySelectorAll('[data-question]')) {
+  action.addEventListener('click', () => {
+    question.value = action.dataset.question;
+    question.setCustomValidity('');
+    questionResult.textContent = '';
+    question.focus();
+  });
+}
+document.getElementById('question-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (!question.value.trim()) {
+    question.setCustomValidity('请输入想问的问题。');
+    question.reportValidity();
+    return;
+  }
+  questionResult.textContent = '演示问题已提交。页面问答接入后，这里会显示回答。';
+});
 
 window.desktop.onState(render);
 window.desktop.getState().then(render);

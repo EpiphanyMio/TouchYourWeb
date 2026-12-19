@@ -183,7 +183,7 @@ function createWindow() {
     minWidth: 900,
     minHeight: 600,
     title: 'TouchYourWeb 网页助手',
-    backgroundColor: '#f3f5f4',
+    backgroundColor: '#f5f2ed',
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       nodeIntegration: false,

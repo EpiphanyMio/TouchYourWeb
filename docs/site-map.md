@@ -6,7 +6,7 @@
 flowchart LR
   A[桌面应用窗口] --> B[顶部网址栏与导航]
   A --> C[中间独立 WebContentsView<br/>目标公开网站]
-  A --> D[右侧助手<br/>当前为空壳]
+  A --> D[右侧助手<br/>当前网页与提问演示]
   E[开发者工作台<br/>计划] --> E1["/developer/tasks<br/>任务库"]
   E --> E2["/developer/runs/:id<br/>运行证据"]
   E --> E3["/developer/issues/:id<br/>问题单"]
@@ -26,8 +26,8 @@ flowchart LR
 ├────────────────────────────────────┬─────────────────────┤
 │                                    │ 右侧助手            │
 │  独立 WebContentsView               │ 当前网页与状态       │
-│  实际加载用户输入的公开网站          │ 页面理解 / 找入口    │
-│                                    │ 后续接入            │
+│  实际加载用户输入的公开网站          │ 提问演示与字号切换   │
+│                                    │ 返回网址栏          │
 └────────────────────────────────────┴─────────────────────┘
 ```
 
@@ -41,7 +41,7 @@ flowchart LR
 | `package.json`、`package-lock.json` | 本周建立 | 开发命令和 Electron 锁定依赖；苏越。 |
 | `src/main.cjs`、`src/navigation.cjs` | 本周建立 | 窗口、外站视图、导航与网址校验；苏越。 |
 | `src/preload.cjs` | 本周建立 | 只向本地应用界面暴露导航方法；苏越。 |
-| `src/renderer/` | 本周建立 | 同一套 Mac/Windows 网页界面；本周为可运行空壳，后续网址栏与助手的可见交互由巩品言继续完善。 |
+| `src/renderer/` | 已有 | 同一套 Mac/Windows 网页界面，已接导航状态，并可在右侧完成提问演示。 |
 | `test/navigation.test.cjs` | 本周建立 | 检查网址校验；苏越。 |
 | `docs/site-map.md`、`docs/screenshots/` | 本周建立 | 入口图和成功、失败场景窗口证据；苏越。 |
 | `docs/立项申请书.docx`、`docs/总规划/`、`docs/雏雁计划_双端系统代码与技术实现方案.md` | 已有 | 项目依据和逐周规划。 |
