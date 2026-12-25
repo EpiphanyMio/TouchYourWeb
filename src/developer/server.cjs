@@ -3,11 +3,16 @@ const { readFile } = require('node:fs/promises');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 const { createTasks, RequestError } = require('./tasks.cjs');
+const { createRuns } = require('./runs.cjs');
+const { createEvaluations } = require('./evaluation.cjs');
 
 const assets = new Map([
   ['/developer/tasks', ['tasks.html', 'text/html']],
   ['/developer/style.css', ['style.css', 'text/css']],
   ['/developer/tasks.js', ['tasks.js', 'text/javascript']],
+  ['/developer/runs', ['runs.html', 'text/html']],
+  ['/developer/runs.js', ['runs.js', 'text/javascript']],
+  ['/developer/runs.css', ['runs.css', 'text/css']],
 ]);
 
 async function readBody(req) {
@@ -28,8 +33,10 @@ async function readBody(req) {
   }
 }
 
-async function startDeveloper(db) {
+async function startDeveloper(db, getDemo) {
   const tasks = createTasks(db);
+  const runs = createRuns(db);
+  const evaluations = createEvaluations({ tasks, runs, getDemo });
   const token = randomUUID();
   let origin;
   async function handle(req, res) {
@@ -52,13 +59,24 @@ async function startDeveloper(db) {
       if (url.origin !== origin) throw new RequestError('无效的工作台地址。');
       const route = url.pathname;
       if (req.method === 'GET') {
-        if (assets.has(route)) {
-          const [file, type] = assets.get(route);
+        const asset = /^\/developer\/runs\/[a-f0-9-]+$/.test(route) ? '/developer/runs' : route;
+        if (assets.has(asset)) {
+          const [file, type] = assets.get(asset);
           const body = await readFile(path.join(__dirname, file));
           return res.writeHead(200, { 'Content-Type': type + '; charset=utf-8' }).end(body);
         }
         if (route === '/tasks') return json(200, tasks.list(url.searchParams.get('pageVersion')));
         if (/^\/tasks\/[a-f0-9-]+$/.test(route)) return json(200, tasks.get(route.split('/')[2]));
+        if (route === '/runs') return json(200, runs.list(url.searchParams));
+        if (/^\/runs\/[a-f0-9-]+$/.test(route)) return json(200, runs.get(route.split('/')[2]));
+        const image = /^\/runs\/([a-f0-9-]+)\/steps\/(\d{1,2})\/screenshot$/.exec(route);
+        if (image) {
+          const screenshot = runs.screenshot(image[1], Number(image[2]));
+          return res.writeHead(200, { 'Content-Type': 'image/png' }).end(screenshot);
+        }
+      }
+      if (req.method === 'POST' && route === '/runs/evaluations') {
+        return json(202, evaluations.start(await readBody(req)));
       }
       if (req.method === 'POST' && route === '/tasks') {
         const body = await readBody(req);
@@ -79,7 +97,11 @@ async function startDeveloper(db) {
   origin = 'http://127.0.0.1:' + server.address().port;
   return {
     origin, token,
-    close() { server.close(); server.closeAllConnections(); },
+    async close() {
+      server.close();
+      server.closeAllConnections();
+      await evaluations.close();
+    },
   };
 }
 

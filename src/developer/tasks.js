@@ -3,6 +3,8 @@ const editor = byId('editor');
 const version = byId('version');
 const save = byId('save');
 const copy = byId('copy');
+const run = byId('run');
+const historyLink = byId('history');
 const steps = byId('steps');
 const state = byId('state');
 const nameField = byId('name');
@@ -32,6 +34,11 @@ function updateState(changed) {
   state.dataset.dirty = String(changed);
   state.textContent = dirty ? '未保存' : current.id ? '修订 ' + current.revision : '示例模板';
   copy.hidden = !current.id;
+  historyLink.hidden = !current.id;
+  if (current.id) historyLink.href = '/developer/runs?taskId=' + current.id;
+  run.disabled = loading || dirty || !current.id;
+  run.title = run.disabled ? '请先保存任务再评测' : '在独立会话运行本次修订';
+  save.classList.toggle('primary', !current.id || changed);
   save.disabled = loading || Boolean(!dirty && current.id);
   byId('add').disabled = current.steps.length >= 16;
   const last = current.steps.at(-1);
@@ -154,6 +161,7 @@ function renderSteps() {
 
 async function loadLibrary(pageVersion, params = new URLSearchParams()) {
   loading = true;
+  run.disabled = true;
   version.disabled = true;
   editor.inert = true;
   try {
@@ -183,7 +191,7 @@ async function saveTask(asCopy) {
     if (draft.name.trim()) draft.name = draft.name.slice(0, 55) + '（副本）';
   }
   loading = true;
-  save.disabled = copy.disabled = version.disabled = editor.inert = true;
+  run.disabled = save.disabled = copy.disabled = version.disabled = editor.inert = true;
   try {
     const stored = await api('/tasks', draft);
     library.tasks = [stored, ...library.tasks.filter((task) => task.id !== stored.id)];
@@ -214,7 +222,22 @@ byId('add').addEventListener('click', () => {
 });
 save.addEventListener('click', () => saveTask(false));
 copy.addEventListener('click', () => saveTask(true));
-for (const link of document.querySelectorAll('.mast a')) {
+run.addEventListener('click', async () => {
+  if (loading || dirty || !current?.id) return;
+  loading = true;
+  run.disabled = save.disabled = copy.disabled = version.disabled = editor.inert = true;
+  notify('正在创建独立评测会话…');
+  try {
+    const result = await api('/runs/evaluations', { taskId: current.id, revision: current.revision });
+    location.assign('/developer/runs/' + result.id);
+  } catch (error) {
+    loading = false;
+    copy.disabled = version.disabled = editor.inert = false;
+    updateState(false);
+    notify(error.message, true);
+  }
+});
+for (const link of document.querySelectorAll('.mast a, #history')) {
   link.addEventListener('click', (event) => {
     if (loading || !canLeave()) event.preventDefault();
   });

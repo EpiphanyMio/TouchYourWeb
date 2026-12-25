@@ -11,7 +11,10 @@
     <header class="mast">
       <a href="/developer/tasks" class="brand"><span aria-hidden="true">✦</span>TouchYourWeb</a>
       <span class="product">开发者工作台</span>
-      <nav aria-label="工作台"><a aria-current="page" href="/developer/tasks">任务库</a></nav>
+      <nav aria-label="工作台">
+        <a aria-current="page" href="/developer/tasks">任务库</a>
+        <a href="/developer/runs">运行记录</a>
+      </nav>
       <span class="local"><i></i>本机工作区</span>
     </header>
     <div class="layout">
@@ -23,7 +26,7 @@
         <section>
           <h2>示例模板</h2>
           <div id="examples" class="task-list"></div>
-          <p class="hint">仅供验证通用动作，未执行时没有评测结果。</p>
+          <p class="hint">仅供验证通用动作。先保存再评测，失败时本机保留截图。</p>
         </section>
         <section>
           <h2>已保存的任务 <span id="count"></span></h2>
@@ -35,8 +38,10 @@
           <h1>任务编辑</h1>
           <span id="state" class="badge">读取中</span>
           <div class="buttons">
+            <a id="history" hidden>查看记录</a>
             <button id="copy" type="button" hidden>另存副本</button>
-            <button id="save" class="primary" type="button" disabled>保存任务</button>
+            <button id="save" type="button" disabled>保存任务</button>
+            <button id="run" class="primary" type="button" disabled>运行评测</button>
           </div>
         </div>
         <p id="message" role="status" aria-atomic="true"></p>

@@ -10,6 +10,9 @@
 | [Week 2 · 0.2.0](https://github.com/EpiphanyMio/TouchYourWeb/tree/week2/page-summary) | 页面概要、原页高亮、练习站和访谈提纲 | [验收与接口](docs/每周进度汇报/Week%202/README.md) |
 | [Week 3 · 0.3.0](https://github.com/EpiphanyMio/TouchYourWeb/tree/week3/find-entry) | 找入口、确认后定位、排除重选和本机记录 | [验收与接口](docs/每周进度汇报/Week%203/README.md) |
 | [Week 4 · 0.4.0](https://github.com/EpiphanyMio/TouchYourWeb/tree/week4/task-editor) | 工作台编辑、按版本保存、查询和填写示例 | [验收与接口](docs/每周进度汇报/Week%204/README.md) |
+| [Week 5 · 0.5.0](https://github.com/EpiphanyMio/TouchYourWeb/tree/week5/run-timeline) | 独立评测、运行列表、步骤时间线与失败截图 | [验收与接口](docs/每周进度汇报/Week%205/README.md) |
+
+每周分支基于上一版。若要复现某周的界面，请切到相应分支后运行 `npm ci`。第 1–5 周个人交付见[任务与周报对照](docs/巩品言-任务清单.md)。程序复测与真人验收分开记录，试走、访谈和队友独立复现都还没有实际记录。
 
 ## 开发版启动
 
@@ -35,8 +38,17 @@ npm ci
 npm start
 ```
 
-PowerShell 执行策略拦截 `npm` 时，可改用 `npm.cmd ci`、`npm.cmd start`。当前只提供开发版，尚未生成安装包。
+PowerShell 执行策略拦截 `npm` 时，可改用 `npm.cmd ci`、`npm.cmd start`。仓库提供开发版源码，不含安装程序。
 首次启动若遇到 Electron 本机解压模块错误，见[Windows 解压步骤](docs/week-1-navigation.md#windows-解压模块报错时)。
+
+## 第 5 周验收
+
+工作台评测需要本机 Edge、Chrome 或 Playwright Chromium。若缺少浏览器，可在安装依赖后运行 `npx playwright-core install chromium`。评测只运行自建站任务，使用单独的浏览器会话和虚构资料。
+
+1. 点击左上角“开发者工作台”，选择标准版“查询营业时间”，点击“保存任务”和“运行评测”。时间线中应有 5 个通过步骤。
+2. 点击“打开当前任务”，将第 3 张卡片上的按钮文字改为“查询服务（误写）”，保存后重跑。计入打开网页这一步，时间线应在第 4 步停止。点击该步查看错误与原网页截图，刷新后应保留。
+3. 切到简明版，选择填写示例，保存并运行，核对 8 步结果。点“运行记录”查看和筛选。全新安装没有预填的运行记录。
+4. 运行 `npm run test:runs` 自动复测两条成功路径、故意失败、截图重开及用户页隔离。完整结果见[本周记录](docs/每周进度汇报/Week%205/README.md)。
 
 ## 第 4 周验收
 
@@ -63,7 +75,7 @@ PowerShell 执行策略拦截 `npm` 时，可改用 `npm.cmd ci`、`npm.cmd star
 
 ## 文件与后续页面
 
-- [站点地图](docs/site-map.md)：当前窗口、计划中的工作台与测试站、文件状态和分工。
+- [站点地图](docs/site-map.md)：当前窗口、工作台与测试站、文件状态和分工。
 - [第 1 周验收与导航接口](docs/week-1-navigation.md)：两系统记录、失败截图和网址栏联调约定。
 - [第 1 周合并周报](docs/每周进度汇报/Week%201/Week%201.docx)收录苏越的网页导航和巩品言的助手界面两部分。
 - [界面验收与周报对照](docs/每周进度汇报/Week%201/界面验收.md)列出 Windows 新版复测、截图、接口与问题。两位同学试走和队友互测待填[记录表](docs/每周进度汇报/Week%201/试走与互测记录表.docx)。

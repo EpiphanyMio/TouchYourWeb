@@ -316,7 +316,7 @@ app.whenReady().then(() => {
   ipcMain.handle('developer:open', async (event) => {
     assertInternalSender(event);
     try {
-      developer ??= createWorkbench(database).catch((error) => {
+      developer ??= createWorkbench(database, getDemo).catch((error) => {
         developer = undefined;
         throw error;
       });
@@ -366,11 +366,16 @@ app.whenReady().then(() => {
   });
 });
 
-app.on('before-quit', () => {
+let shuttingDown = false;
+app.on('before-quit', async (event) => {
+  if (shuttingDown) return;
+  event.preventDefault();
+  shuttingDown = true;
   search?.reset();
-  developer?.then((service) => service.close()).catch(() => {});
+  await developer?.then((service) => service.close()).catch(() => {});
+  await demoServer?.then((demo) => demo.close()).catch(() => {});
   if (database?.isOpen) database.close();
-  demoServer?.then((demo) => demo.close()).catch(() => {});
+  app.quit();
 });
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();

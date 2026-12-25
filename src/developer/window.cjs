@@ -1,8 +1,8 @@
 const { BrowserWindow, session } = require('electron');
 const { startDeveloper } = require('./server.cjs');
 
-async function createWorkbench(db) {
-  const { origin, token, close } = await startDeveloper(db);
+async function createWorkbench(db, getDemo) {
+  const { origin, token, close } = await startDeveloper(db, getDemo);
   const partition = session.fromPartition('touchyourweb-workbench');
   let workbench;
 

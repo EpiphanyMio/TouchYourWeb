@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>运行记录 · TouchYourWeb 开发者工作台</title>
+    <link rel="stylesheet" href="/developer/style.css">
+    <link rel="stylesheet" href="/developer/runs.css">
+    <script defer src="/developer/runs.js"></script>
+  </head>
+  <body>
+    <header class="mast">
+      <a class="brand" href="/developer/tasks"><span aria-hidden="true">✦</span>TouchYourWeb</a>
+      <span class="product">开发者工作台</span>
+      <nav aria-label="工作台">
+        <a href="/developer/tasks">任务库</a>
+        <a href="/developer/runs" aria-current="page">运行记录</a>
+      </nav>
+      <span class="local"><i></i>本机工作区</span>
+    </header>
+    <main class="runs">
+      <p id="alert" role="alert" hidden></p>
+      <div id="loading" role="status">正在读取本机记录…</div>
+      <section id="library" hidden>
+        <div class="heading">
+          <div>
+            <h1>运行记录</h1>
+            <p class="hint" id="scope">自建站的独立评测，按开始时间倒序排列。</p>
+          </div>
+          <a id="clear" href="/developer/runs" hidden>查看全部任务</a>
+          <label>运行结果
+            <select id="filter">
+              <option value="">全部结果</option><option value="passed">通过</option>
+              <option value="failed">失败</option><option value="running">运行中</option>
+            </select>
+          </label>
+          <button type="button" id="refresh">刷新记录</button>
+        </div>
+        <div class="sheet">
+          <table>
+            <caption class="visually-hidden">按任务、页面版本和运行结果查看步骤记录</caption>
+            <thead><tr>
+              <th scope="col">任务与编号</th><th scope="col">页面与修订</th>
+              <th scope="col">结果</th><th scope="col">已记录</th>
+              <th scope="col">总耗时</th><th scope="col">开始时间</th>
+            </tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <p id="empty" hidden>当前范围内还没有记录。可以前往<a href="/developer/tasks">任务库</a>保存任务并运行评测。</p>
+          <div class="pages">
+            <span class="hint" id="total" role="status"></span>
+            <button type="button" id="previous">上一页</button><button type="button" id="next">下一页</button>
+          </div>
+        </div>
+      </section>
+      <section id="detail" hidden>
+        <div class="crumbs">
+          <a id="back" href="/developer/runs">← 运行记录</a>
+          <span id="run-id"></span>
+          <a id="task">打开当前任务 ↗</a>
+        </div>
+        <div class="summary">
+          <div>
+            <h1 id="title"></h1>
+            <span id="status" class="badge" role="status"></span>
+          </div>
+          <p id="context" class="hint"></p>
+          <p id="completion" role="status"></p>
+        </div>
+        <div class="panes">
+          <section class="trace">
+            <h2>步骤时间线 <span id="progress"></span></h2>
+            <ol id="timeline"></ol>
+          </section>
+          <section class="evidence" aria-labelledby="step-title">
+            <div class="step-heading">
+              <h2 id="step-title">步骤详情</h2>
+              <span id="outcome" class="badge"></span>
+            </div>
+            <p id="reason" role="status"></p>
+            <dl id="facts"></dl>
+            <div id="snapshot" hidden>
+              <h3>失败时的网页</h3>
+              <button type="button" id="expand" aria-label="放大失败步骤的网页截图" aria-haspopup="dialog">
+                <img id="thumbnail" alt="失败时的自建练习页截图">
+                <span>放大查看 ↗</span>
+              </button>
+            </div>
+            <p id="no-image" class="hint"></p>
+          </section>
+        </div>
+      </section>
+    </main>
+    <dialog id="preview" aria-labelledby="preview-title">
+      <div class="step-heading">
+        <h2 id="preview-title">失败时的原网页截图</h2>
+        <button id="close" type="button" autofocus>关闭</button>
+      </div>
+      <img id="full" alt="失败时保存的自建站完整截图">
+    </dialog>
+  </body>
+</html>

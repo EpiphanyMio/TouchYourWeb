@@ -26,13 +26,24 @@ async function capture(window, name) {
   // The OS window thumbnail can omit WebContentsView when the desktop is covered.
   async function bitmap(contents, width, height) {
     contents.setBackgroundThrottling(false);
-    contents.invalidate();
-    await delay(250);
-    const shot = await contents.capturePage();
-    assert.ok(!shot.isEmpty(), '未能截取本次测试窗口');
-    return nativeImage.createFromBuffer(shot.toPNG()).resize({ width, height }).toBitmap();
+    // Windows can discard a compositor frame while a view is resizing.
+    // Retry the same live view. Never substitute a previous screenshot.
+    for (let attempt = 1; attempt <= 4; attempt++) {
+      contents.invalidate();
+      await delay(200 * attempt);
+      try {
+        const shot = await contents.capturePage(undefined, { stayAwake: true });
+        if (!shot.isEmpty()) {
+          return nativeImage.createFromBuffer(shot.toPNG()).resize({ width, height }).toBitmap();
+        }
+      } catch (error) {
+        if (!error.message.includes('VizSentEmptyBitmap')) throw error;
+      }
+    }
+    assert.fail('未能截取本次测试窗口：' + name);
   }
   const [width, height] = window.getContentSize();
+  assert.ok(width > 0 && height > 0, '测试窗口不可见：' + name);
   const surface = await bitmap(window.webContents, width, height);
   const view = window.contentView.children.find((v) =>
     v.webContents && v.webContents !== window.webContents && v.getVisible());
@@ -45,10 +56,13 @@ async function capture(window, name) {
     }
   }
   const image = nativeImage.createFromBitmap(surface, { width, height });
-  writeFileSync(path.join(__dirname, '../docs/screenshots', name + '.png'), image.toPNG());
+  const png = image.toPNG();
+  assert.ok(png.length && !image.isEmpty(), '截图为空：' + name);
+  writeFileSync(path.join(__dirname, '../docs/screenshots', name + '.png'), png);
 }
 
 function runDesktop(check) {
+  if (process.argv.includes('--evidence')) app.disableHardwareAcceleration();
   app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
   app.commandLine.appendSwitch('disable-renderer-backgrounding');
   app.setPath('userData', mkdtempSync(path.join(tmpdir(), 'tyw-check-')));
@@ -56,6 +70,7 @@ function runDesktop(check) {
   setTimeout(() => { console.error('桌面测试总时限已到'); app.exit(1); }, 180000).unref();
   app.whenReady().then(async () => {
     const window = BrowserWindow.getAllWindows()[0];
+    if (process.platform === 'win32') window.setMinimizable(false);
     window.setContentSize(1240, 805);
     const shell = window.webContents;
     shell.setBackgroundThrottling(false);

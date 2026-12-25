@@ -6,6 +6,7 @@ async function workbench(ui) {
   const window = await until(() => BrowserWindow.getAllWindows().find((w) =>
     w.webContents.getURL().includes('/developer/tasks')), '打开工作台');
   const view = window.webContents;
+  if (process.platform === 'win32') window.setMinimizable(false);
   view.setBackgroundThrottling(false);
   window.setContentSize(1280, 824);
   const dev = (fn, ...args) => evaluate(view, fn, ...args);
